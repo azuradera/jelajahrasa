@@ -24,6 +24,7 @@ import com.bayu.jelajahrasa.model.Mood
 import com.bayu.jelajahrasa.ui.movie.ExploreMovieAdapter
 import com.bayu.jelajahrasa.util.NoFilterArrayAdapter
 import com.bayu.jelajahrasa.util.showAppSnackbar
+import com.bayu.jelajahrasa.util.showDeleteConfirmationDialog
 import kotlinx.coroutines.launch
 
 class CollectionFragment : Fragment(R.layout.fragment_collection) {
@@ -35,7 +36,7 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
         val app = requireActivity().application as JelajahRasaApp
 
         CollectionViewModelFactory(
-            movieRepository = app.movieRepository,
+            collectionRepository = app.collectionRepository,
             authRepository = app.authRepository
         )
     }
@@ -131,6 +132,29 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
         return ::movieAdapter.isInitialized && movieAdapter.selectedMovieIds.isNotEmpty()
     }
 
+    private fun updateBatchActionButtons(type: CollectionType) {
+        when (type) {
+            CollectionType.WATCHLIST -> {
+                binding.batchMarkWatchedButton.text = "Ditonton"
+                binding.batchSecondaryActionButton.text = "Favorit"
+                binding.batchMarkWatchedButton.visibility = View.VISIBLE
+                binding.batchSecondaryActionButton.visibility = View.VISIBLE
+            }
+            CollectionType.WATCHED -> {
+                binding.batchMarkWatchedButton.text = "Nonton Nanti"
+                binding.batchSecondaryActionButton.text = "Favorit"
+                binding.batchMarkWatchedButton.visibility = View.VISIBLE
+                binding.batchSecondaryActionButton.visibility = View.VISIBLE
+            }
+            CollectionType.FAVORITE -> {
+                binding.batchMarkWatchedButton.text = "Nonton Nanti"
+                binding.batchSecondaryActionButton.text = "Ditonton"
+                binding.batchMarkWatchedButton.visibility = View.VISIBLE
+                binding.batchSecondaryActionButton.visibility = View.VISIBLE
+            }
+        }
+    }
+
     private fun setupMovieList() {
         movieAdapter = ExploreMovieAdapter(
             onMovieClick = { movie ->
@@ -147,12 +171,7 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
                 if (count > 0) {
                     binding.selectionActionBar.visibility = View.VISIBLE
                     binding.selectionCountText.text = getString(R.string.selection_count, count)
-                    binding.batchMarkWatchedButton.visibility =
-                        if (collectionViewModel.uiState.value.selectedType == CollectionType.WATCHED) {
-                            View.GONE
-                        } else {
-                            View.VISIBLE
-                        }
+                    updateBatchActionButtons(collectionViewModel.uiState.value.selectedType)
                     (requireActivity() as? MainActivity)?.setBottomNavVisibility(false)
                 } else {
                     binding.selectionActionBar.visibility = View.GONE
@@ -165,11 +184,25 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
             val selectedIds = movieAdapter.selectedMovieIds.toList()
             val currentType = collectionViewModel.uiState.value.selectedType
             if (selectedIds.isNotEmpty()) {
-                collectionViewModel.removeMoviesFromCollection(selectedIds, currentType)
-                movieAdapter.clearSelection()
-                binding.selectionActionBar.visibility = View.GONE
-                (requireActivity() as? MainActivity)?.setBottomNavVisibility(true)
-                binding.root.showAppSnackbar("Film terpilih berhasil dihapus")
+                val categoryName = when (currentType) {
+                    CollectionType.WATCHLIST -> "Nonton Nanti"
+                    CollectionType.WATCHED -> "Sudah Ditonton"
+                    CollectionType.FAVORITE -> "Favorit"
+                }
+                requireContext().showDeleteConfirmationDialog(
+                    message = "Apakah Anda yakin ingin menghapus ${selectedIds.size} film dari $categoryName?"
+                ) {
+                    collectionViewModel.removeMoviesFromCollection(selectedIds, currentType)
+                    movieAdapter.clearSelection()
+                    binding.selectionActionBar.visibility = View.GONE
+                    (requireActivity() as? MainActivity)?.setBottomNavVisibility(true)
+                    val msg = when (currentType) {
+                        CollectionType.WATCHLIST -> "Berhasil dihapus dari Nonton Nanti"
+                        CollectionType.WATCHED -> "Berhasil dihapus dari Sudah Ditonton"
+                        CollectionType.FAVORITE -> "Berhasil dihapus dari Favorit"
+                    }
+                    binding.root.showAppSnackbar(msg)
+                }
             }
         }
 
@@ -177,13 +210,49 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
             val selectedIds = movieAdapter.selectedMovieIds
             val currentList = movieAdapter.currentList
             val selectedMovies = currentList.filter { selectedIds.contains(it.movieId) }
+            val currentType = collectionViewModel.uiState.value.selectedType
 
             if (selectedMovies.isNotEmpty()) {
-                collectionViewModel.addMoviesToCollection(selectedMovies, CollectionType.WATCHED)
+                val targetType = when (currentType) {
+                    CollectionType.WATCHLIST -> CollectionType.WATCHED
+                    CollectionType.WATCHED -> CollectionType.WATCHLIST
+                    CollectionType.FAVORITE -> CollectionType.WATCHLIST
+                }
+                collectionViewModel.addMoviesToCollection(selectedMovies, targetType)
                 movieAdapter.clearSelection()
                 binding.selectionActionBar.visibility = View.GONE
                 (requireActivity() as? MainActivity)?.setBottomNavVisibility(true)
-                binding.root.showAppSnackbar("Ditandai sebagai Sudah Ditonton")
+                val msg = when (targetType) {
+                    CollectionType.WATCHED -> "Berhasil ditandai sudah ditonton"
+                    CollectionType.WATCHLIST -> "Berhasil dipindahkan ke Nonton Nanti"
+                    else -> "Berhasil diperbarui"
+                }
+                binding.root.showAppSnackbar(msg)
+            }
+        }
+
+        binding.batchSecondaryActionButton.setOnClickListener {
+            val selectedIds = movieAdapter.selectedMovieIds
+            val currentList = movieAdapter.currentList
+            val selectedMovies = currentList.filter { selectedIds.contains(it.movieId) }
+            val currentType = collectionViewModel.uiState.value.selectedType
+
+            if (selectedMovies.isNotEmpty()) {
+                val targetType = if (currentType == CollectionType.FAVORITE) {
+                    CollectionType.WATCHED
+                } else {
+                    CollectionType.FAVORITE
+                }
+                collectionViewModel.addMoviesToCollection(selectedMovies, targetType)
+                movieAdapter.clearSelection()
+                binding.selectionActionBar.visibility = View.GONE
+                (requireActivity() as? MainActivity)?.setBottomNavVisibility(true)
+                val msg = when (targetType) {
+                    CollectionType.FAVORITE -> "Berhasil ditambahkan ke Favorit"
+                    CollectionType.WATCHED -> "Berhasil ditandai sudah ditonton"
+                    else -> "Berhasil diperbarui"
+                }
+                binding.root.showAppSnackbar(msg)
             }
         }
 

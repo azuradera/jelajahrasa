@@ -31,6 +31,31 @@ fun View.showAppSnackbar(message: String) {
     snackbar.show()
 }
 
+fun android.content.Context.showDeleteConfirmationDialog(
+    message: String,
+    onConfirm: () -> Unit
+) {
+    val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+        .setTitle("Konfirmasi Hapus")
+        .setMessage(message)
+        .setNegativeButton(R.string.action_cancel, null)
+        .setPositiveButton("Hapus") { _, _ ->
+            onConfirm()
+        }
+        .create()
+
+    dialog.setOnShowListener {
+        val positiveButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+        val negativeButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+
+        positiveButton?.setTextColor(ContextCompat.getColor(this, R.color.soft_red))
+        negativeButton?.setTextColor(ContextCompat.getColor(this, R.color.theme_text))
+    }
+
+    dialog.window?.setBackgroundDrawable(ContextCompat.getDrawable(this, R.drawable.bg_card))
+    dialog.show()
+}
+
 fun MaterialAutoCompleteTextView.setupDynamicDropdownHeight(maxVisibleItems: Int = 4) {
     setOnClickListener {
         showCustomDropDown(maxVisibleItems)

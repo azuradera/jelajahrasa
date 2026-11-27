@@ -6,7 +6,7 @@ import com.bayu.jelajahrasa.data.local.entity.MovieEntity
 import com.bayu.jelajahrasa.data.mapper.toEntity
 import com.bayu.jelajahrasa.data.remote.dto.MovieDetailDto
 import com.bayu.jelajahrasa.data.repository.AuthRepository
-import com.bayu.jelajahrasa.data.repository.MovieRepository
+import com.bayu.jelajahrasa.data.repository.CollectionRepository
 import com.bayu.jelajahrasa.model.CollectionType
 import com.bayu.jelajahrasa.model.Mood
 import com.bayu.jelajahrasa.model.determineMood
@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 data class CollectionUiState(
@@ -35,7 +34,7 @@ data class CollectionUiState(
 )
 
 class CollectionViewModel(
-    private val movieRepository: MovieRepository,
+    private val collectionRepository: CollectionRepository,
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
@@ -48,6 +47,13 @@ class CollectionViewModel(
     private var countJobs = mutableListOf<Job>()
     private var observingCountsUserId: String? = null
 
+    private fun triggerSync() {
+        val userId = authRepository.currentUser?.uid ?: return
+        viewModelScope.launch {
+            collectionRepository.syncWithCloud(userId)
+        }
+    }
+
     private fun observeCounts(userId: String) {
         if (observingCountsUserId == userId && countJobs.isNotEmpty()) return
         observingCountsUserId = userId
@@ -56,7 +62,7 @@ class CollectionViewModel(
 
         countJobs.add(
             viewModelScope.launch {
-                movieRepository.getCollectionCount(userId, CollectionType.WATCHLIST.value)
+                collectionRepository.getCollectionCount(userId, CollectionType.WATCHLIST.value)
                     .collect { count ->
                         _uiState.value = _uiState.value.copy(watchlistCount = count)
                     }
@@ -64,7 +70,7 @@ class CollectionViewModel(
         )
         countJobs.add(
             viewModelScope.launch {
-                movieRepository.getCollectionCount(userId, CollectionType.WATCHED.value)
+                collectionRepository.getCollectionCount(userId, CollectionType.WATCHED.value)
                     .collect { count ->
                         _uiState.value = _uiState.value.copy(watchedCount = count)
                     }
@@ -72,7 +78,7 @@ class CollectionViewModel(
         )
         countJobs.add(
             viewModelScope.launch {
-                movieRepository.getCollectionCount(userId, CollectionType.FAVORITE.value)
+                collectionRepository.getCollectionCount(userId, CollectionType.FAVORITE.value)
                     .collect { count ->
                         _uiState.value = _uiState.value.copy(favoriteCount = count)
                     }
@@ -129,6 +135,7 @@ class CollectionViewModel(
         }
 
         observeCounts(userId)
+        triggerSync()
 
         collectionJob?.cancel()
         observingUserId = userId
@@ -140,7 +147,7 @@ class CollectionViewModel(
         )
 
         collectionJob = viewModelScope.launch {
-            movieRepository.getCollections(
+            collectionRepository.getCollections(
                 userId = userId,
                 collectionType = type.value,
                 sortOrder = _uiState.value.sortOrder
@@ -200,15 +207,12 @@ class CollectionViewModel(
             )
 
             try {
-                if (type == CollectionType.WATCHED) {
-                    movieRepository.moveToWatched(userId, movie)
-                } else {
-                    movieRepository.addToCollection(
-                        userId = userId,
-                        movie = movie,
-                        collectionType = type.value
-                    )
-                }
+                collectionRepository.addToCollection(
+                    userId = userId,
+                    movie = movie,
+                    collectionType = type.value
+                )
+                triggerSync()
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -256,11 +260,12 @@ class CollectionViewModel(
             )
 
             try {
-                movieRepository.removeFromCollection(
+                collectionRepository.removeFromCollection(
                     userId = userId,
                     movieId = movieId,
                     collectionType = type.value
                 )
+                triggerSync()
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -290,7 +295,7 @@ class CollectionViewModel(
 
         viewModelScope.launch {
             try {
-                val exists = movieRepository.isInCollection(
+                val exists = collectionRepository.isInCollection(
                     userId = userId,
                     movieId = movieId,
                     collectionType = type.value
@@ -316,13 +321,8 @@ class CollectionViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isProcessing = true, errorMessage = null)
             try {
-                if (type == CollectionType.WATCHED) {
-                    movieRepository.batchMoveToWatched(userId, movies)
-                } else {
-                    for (movie in movies) {
-                        movieRepository.addToCollection(userId, movie, type.value)
-                    }
-                }
+                collectionRepository.batchAddToCollection(userId, movies, type.value)
+                triggerSync()
             } catch (exception: Exception) {
                 _uiState.value = _uiState.value.copy(
                     errorMessage = exception.localizedMessage ?: "Gagal menambahkan film ke koleksi."
@@ -339,8 +339,9 @@ class CollectionViewModel(
             _uiState.value = _uiState.value.copy(isProcessing = true, errorMessage = null)
             try {
                 for (movieId in movieIds) {
-                    movieRepository.removeFromCollection(userId, movieId, type.value)
+                    collectionRepository.removeFromCollection(userId, movieId, type.value)
                 }
+                triggerSync()
             } catch (exception: Exception) {
                 _uiState.value = _uiState.value.copy(
                     errorMessage = exception.localizedMessage ?: "Gagal menghapus film dari koleksi."

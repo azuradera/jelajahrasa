@@ -112,14 +112,27 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     }
 
     private fun showLogoutConfirmation() {
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.profile_logout_title)
             .setMessage(R.string.profile_logout_confirmation)
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.action_logout) { _, _ ->
                 logout()
             }
-            .show()
+            .create()
+
+        dialog.setOnShowListener {
+            val positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            val negativeButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+
+            positiveButton?.setTextColor(ContextCompat.getColor(requireContext(), R.color.soft_red))
+            positiveButton?.textSize = 14f
+            negativeButton?.setTextColor(ContextCompat.getColor(requireContext(), R.color.theme_text))
+            negativeButton?.textSize = 14f
+        }
+
+        dialog.window?.setBackgroundDrawable(ContextCompat.getDrawable(requireContext(), R.drawable.bg_card))
+        dialog.show()
     }
 
     private fun logout() {

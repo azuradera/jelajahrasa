@@ -3,6 +3,7 @@ package com.bayu.jelajahrasa.ui.detail
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -14,7 +15,8 @@ import com.bayu.jelajahrasa.databinding.FragmentMovieDetailBinding
 import com.bayu.jelajahrasa.model.CollectionType
 import com.bayu.jelajahrasa.ui.collection.CollectionViewModel
 import com.bayu.jelajahrasa.ui.collection.CollectionViewModelFactory
-import com.bayu.jelajahrasa.util.showAppSnackbar
+import com.bayu.jelajahrasa.ui.collection.SharedCollectionEventViewModel
+import com.bayu.jelajahrasa.util.showDeleteConfirmationDialog
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.launch
 
@@ -32,10 +34,12 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
         val app = requireActivity().application as JelajahRasaApp
 
         CollectionViewModelFactory(
-            movieRepository = app.movieRepository,
+            collectionRepository = app.collectionRepository,
             authRepository = app.authRepository
         )
     }
+
+    private val sharedCollectionEventViewModel: SharedCollectionEventViewModel by activityViewModels()
 
     private var currentMovieId = -1
     private var lastCheckedMovieId = -1
@@ -44,6 +48,8 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
     private var inWatchlist = false
     private var isWatched = false
     private var isFavorite = false
+
+    private var pendingActionMessage: String? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -84,29 +90,35 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
         val movie = detailViewModel.uiState.value.movie ?: return
 
         if (alreadyAdded) {
-            collectionViewModel.removeFromCollection(
-                movieId = movie.id,
-                type = type
-            )
-            val msg = when (type) {
-                CollectionType.WATCHLIST -> "Dihapus dari Ingin Ditonton"
-                CollectionType.WATCHED -> "Dihapus dari Sudah Ditonton"
-                CollectionType.FAVORITE -> "Dihapus dari Favorit"
+            val categoryName = when (type) {
+                CollectionType.WATCHLIST -> "Nonton Nanti"
+                CollectionType.WATCHED -> "Sudah Ditonton"
+                CollectionType.FAVORITE -> "Favorit"
             }
-            binding.root.showAppSnackbar(msg)
+            requireContext().showDeleteConfirmationDialog(
+                message = "Apakah Anda yakin ingin menghapus film ini dari $categoryName?"
+            ) {
+                pendingActionMessage = when (type) {
+                    CollectionType.WATCHLIST -> "Berhasil dihapus dari Nonton Nanti"
+                    CollectionType.WATCHED -> "Berhasil dihapus dari Sudah Ditonton"
+                    CollectionType.FAVORITE -> "Berhasil dihapus dari Favorit"
+                }
+                collectionViewModel.removeFromCollection(
+                    movieId = movie.id,
+                    type = type
+                )
+            }
         } else {
+            pendingActionMessage = when (type) {
+                CollectionType.WATCHLIST -> "Berhasil ditambahkan ke Nonton Nanti"
+                CollectionType.WATCHED -> "Berhasil ditandai sudah ditonton"
+                CollectionType.FAVORITE -> "Berhasil ditambahkan ke Favorit"
+            }
             collectionViewModel.addMovieDetailToCollection(
                 movie = movie,
                 type = type
             )
-            val msg = when (type) {
-                CollectionType.WATCHLIST -> "Berhasil ditambahkan ke Ingin Ditonton"
-                CollectionType.WATCHED -> "Ditandai sebagai Sudah Ditonton"
-                CollectionType.FAVORITE -> "Berhasil ditambahkan ke Favorit"
-            }
-            binding.root.showAppSnackbar(msg)
         }
-        findNavController().navigateUp()
     }
 
     private fun observeMovieDetails() {
@@ -248,11 +260,22 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
 
                     binding.detailError.text = errorMessage.orEmpty()
 
+                    if (errorMessage != null) {
+                        pendingActionMessage = null
+                    }
+
                     if (
                         wasProcessing &&
                         !state.isProcessing &&
                         currentMovieId > 0
                     ) {
+                        if (state.errorMessage == null && pendingActionMessage != null) {
+                            sharedCollectionEventViewModel.showSnackbar(pendingActionMessage!!)
+                            pendingActionMessage = null
+                            findNavController().navigateUp()
+                        } else if (state.errorMessage != null) {
+                            pendingActionMessage = null
+                        }
                         refreshCollectionStatus(currentMovieId)
                     }
 

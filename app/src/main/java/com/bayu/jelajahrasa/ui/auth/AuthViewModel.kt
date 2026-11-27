@@ -15,7 +15,8 @@ data class AuthUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val isPasswordResetSent: Boolean = false,
-    val resetEmailMessage: String? = null
+    val resetEmailMessage: String? = null,
+    val isLockedOut: Boolean = false
 )
 
 class AuthViewModel(
@@ -24,6 +25,8 @@ class AuthViewModel(
 
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    private var failedLoginAttempts = 0
 
     init {
         observeAuthState()
@@ -44,13 +47,46 @@ class AuthViewModel(
     }
 
     fun login(email: String, password: String) {
-        authenticate {
-            repository.login(email, password)
+        if (_uiState.value.isLoading) return
+
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                errorMessage = null,
+                isLockedOut = false
+            )
+
+            try {
+                val user = repository.login(email, password)
+                failedLoginAttempts = 0
+                _uiState.value = _uiState.value.copy(
+                    user = user,
+                    isLoading = false,
+                    errorMessage = null
+                )
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                failedLoginAttempts++
+                val remaining = 5 - failedLoginAttempts
+                val msg = if (remaining > 0) {
+                    "Login gagal. Anda memiliki sisa $remaining kesempatan percobaan."
+                } else {
+                    "Anda telah salah memasukkan kata sandi 5 kali. Silakan atur ulang kata sandi Anda."
+                }
+
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = msg,
+                    isLockedOut = failedLoginAttempts >= 5
+                )
+            }
         }
     }
 
     fun logout() {
         repository.logout()
+        failedLoginAttempts = 0
         _uiState.value = AuthUiState()
     }
 
@@ -94,6 +130,10 @@ class AuthViewModel(
 
     fun clearError() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
+    }
+
+    fun clearLockoutState() {
+        _uiState.value = _uiState.value.copy(isLockedOut = false, errorMessage = null)
     }
 
     private fun authenticate(action: suspend () -> FirebaseUser) {

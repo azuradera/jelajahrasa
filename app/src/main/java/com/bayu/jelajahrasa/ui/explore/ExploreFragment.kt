@@ -42,12 +42,12 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
 
     private val movieViewModel: MovieViewModel by viewModels {
         val app = requireActivity().application as JelajahRasaApp
-        MovieViewModelFactory(app.movieRepository)
+        MovieViewModelFactory(app.movieRepository, app.collectionRepository)
     }
 
     private val collectionViewModel: CollectionViewModel by viewModels {
         val app = requireActivity().application as JelajahRasaApp
-        CollectionViewModelFactory(app.movieRepository, app.authRepository)
+        CollectionViewModelFactory(app.collectionRepository, app.authRepository)
     }
 
     private val sharedViewModel: SharedRecommendationViewModel by activityViewModels()
@@ -538,6 +538,15 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
         }
 
         binding.yearFilter.error = null
+
+        val genreText = binding.genreFilter.text.toString()
+        val allGenresOption = getString(R.string.explore_all_genres)
+        val selectedGenre = movieViewModel.uiState.value.genres.find { it.name == genreText }
+        selectedGenreId = if (genreText.isBlank() || genreText == allGenresOption || selectedGenre == null) {
+            null
+        } else {
+            selectedGenre.id.toString()
+        }
 
         val ratingIndex = ratingOptions.indexOf(
             binding.ratingFilter.text.toString()

@@ -2,18 +2,27 @@ package com.bayu.jelajahrasa
 
 import android.os.Bundle
 import android.view.View
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navOptions
 import com.bayu.jelajahrasa.databinding.ActivityMainBinding
+import com.bayu.jelajahrasa.ui.collection.SharedCollectionEventViewModel
+import com.bayu.jelajahrasa.util.showAppSnackbar
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+
+    private val sharedCollectionEventViewModel: SharedCollectionEventViewModel by viewModels()
 
     private val mainDestinations = setOf(
         R.id.homeFragment,
@@ -38,6 +47,7 @@ class MainActivity : AppCompatActivity() {
         navController = navHostFragment.navController
 
         setupCustomBottomNav()
+        setupGlobalSnackbar()
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
             val show = destination.id in mainDestinations
@@ -58,6 +68,16 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             )
+        }
+    }
+
+    private fun setupGlobalSnackbar() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                sharedCollectionEventViewModel.snackEvents.collect { message ->
+                    binding.root.showAppSnackbar(message)
+                }
+            }
         }
     }
 

@@ -26,5 +26,6 @@ data class CollectionEntity(
     val userId: String,
     val movieId: Int,
     val collectionType: String,
-    val addedAt: Long = System.currentTimeMillis()
+    val addedAt: Long = System.currentTimeMillis(),
+    val syncStatus: String = "PENDING"
 )

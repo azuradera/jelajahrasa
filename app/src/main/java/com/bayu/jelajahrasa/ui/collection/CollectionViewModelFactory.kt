@@ -3,10 +3,10 @@ package com.bayu.jelajahrasa.ui.collection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.bayu.jelajahrasa.data.repository.AuthRepository
-import com.bayu.jelajahrasa.data.repository.MovieRepository
+import com.bayu.jelajahrasa.data.repository.CollectionRepository
 
 class CollectionViewModelFactory(
-    private val movieRepository: MovieRepository,
+    private val collectionRepository: CollectionRepository,
     private val authRepository: AuthRepository
 ) : ViewModelProvider.Factory {
 
@@ -14,7 +14,7 @@ class CollectionViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(CollectionViewModel::class.java)) {
             return CollectionViewModel(
-                movieRepository,
+                collectionRepository,
                 authRepository
             ) as T
         }

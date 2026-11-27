@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.bayu.jelajahrasa.ThemePreferences
 import com.bayu.jelajahrasa.data.local.entity.MovieEntity
 import com.bayu.jelajahrasa.data.remote.dto.GenreDto
+import com.bayu.jelajahrasa.data.repository.CollectionRepository
 import com.bayu.jelajahrasa.data.repository.MovieRepository
 import com.bayu.jelajahrasa.model.Mood
 import com.bayu.jelajahrasa.model.MovieFilter
@@ -32,7 +33,8 @@ data class MovieUiState(
 )
 
 class MovieViewModel(
-    private val repository: MovieRepository
+    private val repository: MovieRepository,
+    private val collectionRepository: CollectionRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MovieUiState())
@@ -99,7 +101,7 @@ class MovieViewModel(
 
                 val userId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
                 val watchedMovieIds = if (userId != null) {
-                    repository.getWatchedMovieIds(userId)
+                    collectionRepository.getWatchedMovieIds(userId)
                 } else {
                     emptyList()
                 }
@@ -185,7 +187,7 @@ class MovieViewModel(
 
                 val userId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
                 val watchedMovieIds = if (userId != null) {
-                    repository.getWatchedMovieIds(userId)
+                    collectionRepository.getWatchedMovieIds(userId)
                 } else {
                     emptyList()
                 }

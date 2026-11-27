@@ -90,6 +90,11 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
                     binding.errorMessage.visibility =
                         if (state.errorMessage != null) View.VISIBLE else View.GONE
 
+                    if (state.isLockedOut && !state.isLoading) {
+                        viewModel.clearLockoutState()
+                        findNavController().navigate(R.id.action_login_to_forgot_password)
+                    }
+
                     if (
                         state.user != null &&
                         !state.isLoading &&
