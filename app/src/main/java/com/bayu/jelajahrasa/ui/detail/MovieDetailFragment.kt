@@ -125,8 +125,17 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 detailViewModel.uiState.collect { state ->
-                    binding.detailLoading.visibility =
-                        if (state.isLoading) View.VISIBLE else View.GONE
+                    val showSkeleton = state.isLoading && state.movie == null
+                    binding.detailSkeleton.shimmerDetailContainer.visibility =
+                        if (showSkeleton) View.VISIBLE else View.GONE
+
+                    if (showSkeleton) {
+                        binding.detailSkeleton.shimmerDetailContainer.startShimmer()
+                    } else {
+                        binding.detailSkeleton.shimmerDetailContainer.stopShimmer()
+                    }
+
+                    binding.detailLoading.visibility = View.GONE
 
                     state.movie?.let { movie ->
                         binding.movieTitle.text = movie.title

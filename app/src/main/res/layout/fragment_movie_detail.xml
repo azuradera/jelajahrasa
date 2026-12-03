@@ -6,6 +6,13 @@
     android:layout_height="match_parent"
     android:background="@color/theme_background">
 
+    <include
+        android:id="@+id/detail_skeleton"
+        layout="@layout/layout_skeleton_detail"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"

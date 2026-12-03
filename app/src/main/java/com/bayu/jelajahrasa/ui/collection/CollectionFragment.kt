@@ -345,12 +345,21 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
                 collectionViewModel.uiState.collect { state ->
                     movieAdapter.submitList(state.movies)
 
-                    binding.collectionLoading.visibility =
-                        if (state.isLoading) View.VISIBLE else View.GONE
+                    val showSkeleton = state.isLoading && state.movies.isEmpty()
+                    binding.collectionSkeleton.shimmerGridContainer.visibility =
+                        if (showSkeleton) View.VISIBLE else View.GONE
+
+                    if (showSkeleton) {
+                        binding.collectionSkeleton.shimmerGridContainer.startShimmer()
+                    } else {
+                        binding.collectionSkeleton.shimmerGridContainer.stopShimmer()
+                    }
+
+                    binding.collectionLoading.visibility = View.GONE
 
                     binding.collectionMovies.visibility =
                         if (
-                            state.isLoading ||
+                            showSkeleton ||
                             state.errorMessage != null ||
                             state.movies.isEmpty()
                         ) {

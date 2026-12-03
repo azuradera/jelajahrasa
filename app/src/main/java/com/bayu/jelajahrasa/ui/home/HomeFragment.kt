@@ -74,9 +74,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun updateToggleStyles(mode: String?) {
         val primaryColor = ContextCompat.getColor(requireContext(), R.color.theme_primary)
+        val secondaryColor = ContextCompat.getColor(requireContext(), R.color.theme_secondary)
         val surfaceColor = ContextCompat.getColor(requireContext(), R.color.theme_surface)
         val textSecondaryColor = ContextCompat.getColor(requireContext(), R.color.theme_text_secondary)
         val onPrimaryColor = ContextCompat.getColor(requireContext(), R.color.theme_on_primary)
+        val onSecondaryColor = ContextCompat.getColor(requireContext(), R.color.theme_on_secondary)
         val outlineColor = ContextCompat.getColor(requireContext(), R.color.theme_outline)
 
         if (mode == SharedRecommendationViewModel.MODE_FAST) {
@@ -88,9 +90,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             binding.btnAccurate.setTextColor(textSecondaryColor)
             binding.btnAccurate.strokeColor = android.content.res.ColorStateList.valueOf(outlineColor)
         } else if (mode == SharedRecommendationViewModel.MODE_ACCURATE) {
-            binding.btnAccurate.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
-            binding.btnAccurate.setTextColor(onPrimaryColor)
-            binding.btnAccurate.strokeColor = android.content.res.ColorStateList.valueOf(primaryColor)
+            binding.btnAccurate.backgroundTintList = android.content.res.ColorStateList.valueOf(secondaryColor)
+            binding.btnAccurate.setTextColor(onSecondaryColor)
+            binding.btnAccurate.strokeColor = android.content.res.ColorStateList.valueOf(secondaryColor)
 
             binding.btnFast.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
             binding.btnFast.setTextColor(textSecondaryColor)
@@ -193,14 +195,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         state.currentYear
                     )
 
-                    binding.homeLoading.visibility =
-                        if (state.isLoading) View.VISIBLE else View.GONE
+                    val showSkeleton = state.isLoading && state.popularMovies.isEmpty()
+                    binding.homeSkeleton.shimmerHorizontalContainer.visibility =
+                        if (showSkeleton) View.VISIBLE else View.GONE
+
+                    if (showSkeleton) {
+                        binding.homeSkeleton.shimmerHorizontalContainer.startShimmer()
+                    } else {
+                        binding.homeSkeleton.shimmerHorizontalContainer.stopShimmer()
+                    }
+
+                    binding.homeLoading.visibility = View.GONE
+
+                    binding.popularMovies.visibility = if (showSkeleton) View.GONE else View.VISIBLE
 
                     binding.homeError.text =
                         state.errorMessage ?: getString(R.string.home_movie_empty)
 
                     binding.homeError.visibility =
-                        if (state.errorMessage != null) View.VISIBLE else View.GONE
+                        if (state.errorMessage != null && state.popularMovies.isEmpty()) View.VISIBLE else View.GONE
                 }
             }
         }

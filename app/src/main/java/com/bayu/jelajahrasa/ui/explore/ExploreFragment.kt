@@ -232,9 +232,11 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
 
     private fun updateToggleStyles(mode: String?) {
         val primaryColor = ContextCompat.getColor(requireContext(), R.color.theme_primary)
+        val secondaryColor = ContextCompat.getColor(requireContext(), R.color.theme_secondary)
         val surfaceColor = ContextCompat.getColor(requireContext(), R.color.theme_surface)
         val textSecondaryColor = ContextCompat.getColor(requireContext(), R.color.theme_text_secondary)
         val onPrimaryColor = ContextCompat.getColor(requireContext(), R.color.theme_on_primary)
+        val onSecondaryColor = ContextCompat.getColor(requireContext(), R.color.theme_on_secondary)
         val outlineColor = ContextCompat.getColor(requireContext(), R.color.theme_outline)
 
         if (mode == ThemePreferences.MODE_FAST) {
@@ -245,14 +247,22 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
             binding.btnAccurate.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
             binding.btnAccurate.setTextColor(textSecondaryColor)
             binding.btnAccurate.strokeColor = android.content.res.ColorStateList.valueOf(outlineColor)
-        } else {
-            binding.btnAccurate.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
-            binding.btnAccurate.setTextColor(onPrimaryColor)
-            binding.btnAccurate.strokeColor = android.content.res.ColorStateList.valueOf(primaryColor)
+        } else if (mode == ThemePreferences.MODE_ACCURATE) {
+            binding.btnAccurate.backgroundTintList = android.content.res.ColorStateList.valueOf(secondaryColor)
+            binding.btnAccurate.setTextColor(onSecondaryColor)
+            binding.btnAccurate.strokeColor = android.content.res.ColorStateList.valueOf(secondaryColor)
 
             binding.btnFast.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
             binding.btnFast.setTextColor(textSecondaryColor)
             binding.btnFast.strokeColor = android.content.res.ColorStateList.valueOf(outlineColor)
+        } else {
+            binding.btnFast.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
+            binding.btnFast.setTextColor(textSecondaryColor)
+            binding.btnFast.strokeColor = android.content.res.ColorStateList.valueOf(outlineColor)
+
+            binding.btnAccurate.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
+            binding.btnAccurate.setTextColor(textSecondaryColor)
+            binding.btnAccurate.strokeColor = android.content.res.ColorStateList.valueOf(outlineColor)
         }
     }
 
@@ -613,8 +623,25 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
                 movieViewModel.uiState.collect { state ->
                     movieAdapter.submitList(state.movies)
 
+                    val showSkeleton = state.isLoading && state.movies.isEmpty()
+                    binding.exploreSkeleton.shimmerGridContainer.visibility =
+                        if (showSkeleton) View.VISIBLE else View.GONE
+
+                    if (showSkeleton) {
+                        binding.exploreSkeleton.shimmerGridContainer.startShimmer()
+                    } else {
+                        binding.exploreSkeleton.shimmerGridContainer.stopShimmer()
+                    }
+
+                    binding.exploreMovies.visibility =
+                        if (showSkeleton || (state.movies.isEmpty() && !state.isLoadingMore)) {
+                            View.GONE
+                        } else {
+                            View.VISIBLE
+                        }
+
                     binding.exploreLoading.visibility =
-                        if (state.isLoading || state.isLoadingMore) {
+                        if (state.isLoadingMore && state.movies.isNotEmpty()) {
                             View.VISIBLE
                         } else {
                             View.GONE
@@ -622,8 +649,8 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
 
                     binding.exploreError.visibility =
                         if (
-                            state.errorMessage != null ||
-                            (!state.isLoading && state.movies.isEmpty())
+                            !state.isLoading &&
+                            (state.errorMessage != null || state.movies.isEmpty())
                         ) {
                             View.VISIBLE
                         } else {

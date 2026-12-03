@@ -1,31 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="theme_background">#F5F4F2</color>
-    <color name="theme_surface">#EAE8E5</color>
-    <color name="theme_card">#DCD6D1</color>
-    <color name="theme_primary">#313030</color>
+    <!-- Light Theme Palette (Soft & Elegant) -->
+    <color name="theme_background">#F7F3EC</color>
+    <color name="theme_surface">#EFEAE0</color>
+    <color name="theme_card">#E5DDD0</color>
+    <color name="theme_primary">#3B6082</color>
     <color name="theme_on_primary">#FFFFFF</color>
-    <color name="theme_secondary">#69676b</color>
-    <color name="theme_on_secondary">#FFFFFF</color>
-    <color name="theme_tertiary">#313030</color>
+    <color name="theme_secondary">#A8D900</color> <!-- Green Highlighter -->
+    <color name="theme_on_secondary">#142536</color>
+    <color name="theme_tertiary">#FF5C9A</color> <!-- Pink Highlighter -->
     <color name="theme_on_tertiary">#FFFFFF</color>
-    <color name="theme_text">#191b1d</color>
-    <color name="theme_text_secondary">#69676b</color>
-    <color name="theme_outline">#9a9693</color>
+    <color name="theme_text">#45464B</color>
+    <color name="theme_text_secondary">#3B6082</color>
+    <color name="theme_outline">#FF5C9A</color> <!-- Pink Highlighter Border -->
 
     <!-- Aliases used in styles and drawables -->
     <color name="color_on_primary">#FFFFFF</color>
-    <color name="color_card">#DCD6D1</color>
-    <color name="color_text_secondary">#69676b</color>
-    <color name="color_primary">#313030</color>
-    <color name="color_dark_emerald">#191b1d</color>
+    <color name="color_card">#E5DDD0</color>
+    <color name="color_text_secondary">#3B6082</color>
+    <color name="color_primary">#3B6082</color>
+    <color name="color_dark_emerald">#142536</color>
+    <color name="color_skeleton_placeholder">#DCD4C7</color>
 
-    <color name="soft_red">#D9665B</color>
-    <color name="mood_happy">#C5A875</color>
-    <color name="mood_sad">#78746C</color>
-    <color name="mood_energetic">#D67431</color>
-    <color name="mood_tense">#B84A40</color>
-    <color name="mood_romantic">#C45987</color>
-    <color name="mood_curious">#8A8A42</color>
-    <color name="icon_background">#F5F4F2</color>
+    <color name="soft_red">#A83232</color>
+
+    <!-- Fixed Dedicated Mood Colors (Independent of App Theme) -->
+    <color name="mood_happy">#FFD54F</color>     <!-- Bahagia: Yellow -->
+    <color name="mood_sad">#64B5F6</color>       <!-- Sedih: Soft Blue -->
+    <color name="mood_energetic">#A8D900</color> <!-- Bersemangat: Neon Green -->
+    <color name="mood_tense">#FF6B6B</color>     <!-- Tegang: Coral Red -->
+    <color name="mood_romantic">#FF5C9A</color>  <!-- Romantis: Pink -->
+    <color name="mood_curious">#FF9F43</color>   <!-- Penasaran: Orange -->
+
+    <color name="icon_background">#F7F3EC</color>
 </resources>

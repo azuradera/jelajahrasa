@@ -97,6 +97,8 @@ dependencies {
     implementation(libs.glide)
     ksp(libs.glide.compiler)
 
+    implementation(libs.facebook.shimmer)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

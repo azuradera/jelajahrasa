@@ -112,6 +112,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateBottomNavSelection(currentId: Int) {
         val primaryColor = ContextCompat.getColor(this, R.color.theme_primary)
+        val onPrimaryColor = ContextCompat.getColor(this, R.color.theme_on_primary)
         val secondaryColor = ContextCompat.getColor(this, R.color.theme_text_secondary)
 
         val activeIndex = when (currentId) {
@@ -123,20 +124,24 @@ class MainActivity : AppCompatActivity() {
         }
 
         val items = listOf(
-            Triple(binding.navHomeIcon, binding.navHomeText, 0),
-            Triple(binding.navExploreIcon, binding.navExploreText, 1),
-            Triple(binding.navCollectionIcon, binding.navCollectionText, 2),
-            Triple(binding.navProfileIcon, binding.navProfileText, 3)
+            Triple(binding.navHomeIndicator, binding.navHomeIcon, binding.navHomeText),
+            Triple(binding.navExploreIndicator, binding.navExploreIcon, binding.navExploreText),
+            Triple(binding.navCollectionIndicator, binding.navCollectionIcon, binding.navCollectionText),
+            Triple(binding.navProfileIndicator, binding.navProfileIcon, binding.navProfileText)
         )
 
         for ((index, item) in items.withIndex()) {
-            val (icon, text, _) = item
+            val (indicator, icon, text) = item
             if (index == activeIndex) {
-                icon.setColorFilter(primaryColor)
+                indicator.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
+                icon.setColorFilter(onPrimaryColor)
                 text.setTextColor(primaryColor)
+                text.setTypeface(null, android.graphics.Typeface.BOLD)
             } else {
+                indicator.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
                 icon.setColorFilter(secondaryColor)
                 text.setTextColor(secondaryColor)
+                text.setTypeface(null, android.graphics.Typeface.NORMAL)
             }
         }
     }

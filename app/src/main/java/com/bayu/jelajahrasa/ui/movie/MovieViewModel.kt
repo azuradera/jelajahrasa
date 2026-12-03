@@ -80,7 +80,10 @@ class MovieViewModel(
         _uiState.value = _uiState.value.copy(
             selectedMood = mood,
             searchQuery = "",
-            activeFilter = filter
+            activeFilter = filter,
+            movies = emptyList(),
+            isLoading = true,
+            errorMessage = null
         )
 
         requestJob = viewModelScope.launch {
@@ -159,7 +162,10 @@ class MovieViewModel(
         _uiState.value = _uiState.value.copy(
             selectedMood = mood,
             searchQuery = "",
-            activeFilter = filter
+            activeFilter = filter,
+            movies = emptyList(),
+            isLoading = true,
+            errorMessage = null
         )
 
         requestJob = viewModelScope.launch {
@@ -269,12 +275,14 @@ class MovieViewModel(
     ) {
         requestJob?.cancel()
 
+        _uiState.value = _uiState.value.copy(
+            movies = if (append) _uiState.value.movies else emptyList(),
+            isLoading = !append,
+            isLoadingMore = append,
+            errorMessage = null
+        )
+
         requestJob = viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isLoading = !append,
-                isLoadingMore = append,
-                errorMessage = null
-            )
 
             try {
                 val result = repository.discoverMovies(
@@ -320,6 +328,7 @@ class MovieViewModel(
         _uiState.value = _uiState.value.copy(
             selectedMood = null,
             searchQuery = query,
+            movies = if (append) _uiState.value.movies else emptyList(),
             isLoading = !append,
             isLoadingMore = append,
             errorMessage = null
