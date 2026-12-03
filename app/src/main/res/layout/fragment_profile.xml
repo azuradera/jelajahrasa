@@ -31,6 +31,32 @@
             android:text="@string/profile_description"
             android:textColor="@color/theme_text_secondary" />
 
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp">
+
+            <View
+                android:layout_width="16dp"
+                android:layout_height="4dp"
+                android:background="@color/theme_secondary"
+                android:layout_marginEnd="6dp" />
+
+            <View
+                android:layout_width="28dp"
+                android:layout_height="4dp"
+                android:background="@color/theme_primary"
+                android:layout_marginEnd="6dp" />
+
+            <View
+                android:layout_width="16dp"
+                android:layout_height="4dp"
+                android:background="@color/theme_tertiary" />
+
+        </LinearLayout>
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -117,9 +143,16 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:minWidth="0dp"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:singleLine="true"
                         android:text="@string/theme_system"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/theme_light"
@@ -127,9 +160,16 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:minWidth="0dp"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:singleLine="true"
                         android:text="@string/theme_light"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/theme_dark"
@@ -137,9 +177,16 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:minWidth="0dp"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:singleLine="true"
                         android:text="@string/theme_dark"
-                        android:textSize="11sp" />
+                        android:textSize="10sp" />
 
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 

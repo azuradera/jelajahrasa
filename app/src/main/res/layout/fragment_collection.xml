@@ -40,6 +40,32 @@
                 android:text="@string/collection_description"
                 android:textColor="@color/theme_text_secondary" />
 
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginTop="6dp">
+
+                <View
+                    android:layout_width="16dp"
+                    android:layout_height="4dp"
+                    android:background="@color/theme_secondary"
+                    android:layout_marginEnd="6dp" />
+
+                <View
+                    android:layout_width="28dp"
+                    android:layout_height="4dp"
+                    android:background="@color/theme_primary"
+                    android:layout_marginEnd="6dp" />
+
+                <View
+                    android:layout_width="16dp"
+                    android:layout_height="4dp"
+                    android:background="@color/theme_tertiary" />
+
+            </LinearLayout>
+
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/collection_tabs"
                 android:layout_width="match_parent"
@@ -285,8 +311,8 @@
         android:id="@+id/selection_action_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
         android:layout_marginBottom="16dp"
         android:layout_gravity="bottom|center_horizontal"
         app:cardBackgroundColor="@color/theme_card"
@@ -301,8 +327,8 @@
             android:layout_height="64dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp">
 
             <TextView
                 android:id="@+id/selection_count_text"
@@ -312,60 +338,83 @@
                 android:textColor="@color/theme_text"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:maxLines="1" />
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/batch_mark_watched_button"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="36dp"
                 android:layout_marginEnd="4dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
                 android:text="Ditonton"
                 android:textColor="@color/theme_on_primary"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
                 app:backgroundTint="@color/theme_primary"
-                app:cornerRadius="20dp"
+                app:cornerRadius="18dp"
                 app:elevation="0dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/batch_secondary_action_button"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="36dp"
                 android:layout_marginEnd="4dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
                 android:text="Favorit"
                 android:textColor="@color/theme_on_primary"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
                 app:backgroundTint="@color/theme_primary"
-                app:cornerRadius="20dp"
+                app:cornerRadius="18dp"
                 app:elevation="0dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/batch_remove_button"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
                 android:text="Hapus"
                 android:textColor="@android:color/white"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
                 app:backgroundTint="@color/soft_red"
-                app:cornerRadius="20dp"
+                app:cornerRadius="18dp"
                 app:elevation="0dp" />
 
             <ImageView
                 android:id="@+id/batch_cancel_button"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="2dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/action_cancel"
-                android:padding="6dp"
+                android:padding="5dp"
                 android:src="@drawable/ic_x"
                 app:tint="@color/theme_text_secondary" />
 

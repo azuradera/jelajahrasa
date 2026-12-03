@@ -146,7 +146,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/collection_add_watched"
                     app:icon="@android:drawable/ic_menu_agenda"
-                    app:iconTint="@color/theme_primary" />
+                    app:iconTint="@color/theme_secondary" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/add_favorite_button"
@@ -156,7 +156,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/collection_add_favorite"
                     app:icon="@android:drawable/btn_star_big_off"
-                    app:iconTint="@color/theme_primary" />
+                    app:iconTint="@color/theme_tertiary" />
 
                 <ProgressBar
                     android:id="@+id/detail_loading"
