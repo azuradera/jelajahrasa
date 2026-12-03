@@ -111,9 +111,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateBottomNavSelection(currentId: Int) {
-        val primaryColor = ContextCompat.getColor(this, R.color.theme_primary)
-        val onPrimaryColor = ContextCompat.getColor(this, R.color.theme_on_primary)
-        val secondaryColor = ContextCompat.getColor(this, R.color.theme_text_secondary)
+        val activeAccentColor = ContextCompat.getColor(this, R.color.theme_secondary)
+        val onActiveAccentColor = ContextCompat.getColor(this, R.color.theme_on_secondary)
+        val inactiveColor = ContextCompat.getColor(this, R.color.theme_text_secondary)
 
         val activeIndex = when (currentId) {
             R.id.homeFragment -> 0
@@ -133,14 +133,14 @@ class MainActivity : AppCompatActivity() {
         for ((index, item) in items.withIndex()) {
             val (indicator, icon, text) = item
             if (index == activeIndex) {
-                indicator.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
-                icon.setColorFilter(onPrimaryColor)
-                text.setTextColor(primaryColor)
+                indicator.backgroundTintList = android.content.res.ColorStateList.valueOf(activeAccentColor)
+                icon.setColorFilter(onActiveAccentColor)
+                text.setTextColor(activeAccentColor)
                 text.setTypeface(null, android.graphics.Typeface.BOLD)
             } else {
                 indicator.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
-                icon.setColorFilter(secondaryColor)
-                text.setTextColor(secondaryColor)
+                icon.setColorFilter(inactiveColor)
+                text.setTextColor(inactiveColor)
                 text.setTypeface(null, android.graphics.Typeface.NORMAL)
             }
         }
