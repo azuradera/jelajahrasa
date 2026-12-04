@@ -2,6 +2,7 @@ package com.bayu.jelajahrasa.data.remote
 
 import com.bayu.jelajahrasa.BuildConfig
 import com.bayu.jelajahrasa.data.remote.service.TmdbApiService
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -11,11 +12,21 @@ object RetrofitClient {
 
     private const val BASE_URL = "https://api.themoviedb.org/3/"
 
+    private val dispatcher = Dispatcher().apply {
+        maxRequests = 64
+        maxRequestsPerHost = 15
+    }
+
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BASIC
+        level = if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BASIC
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
     }
 
     private val okHttpClient = OkHttpClient.Builder()
+        .dispatcher(dispatcher)
         .addInterceptor { chain ->
             val request = chain.request()
                 .newBuilder()

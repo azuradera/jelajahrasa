@@ -10,6 +10,13 @@ import com.bayu.jelajahrasa.model.MoviePageResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
+data class KeywordResult(
+    val keywords: List<String>,
+    val isCacheHit: Boolean,
+    val isSuccess: Boolean,
+    val isHttp429: Boolean = false
+)
+
 class MovieRepository(
     private val database: AppDatabase,
     private val remoteDataSource: MovieRemoteDataSource = MovieRemoteDataSource()
@@ -91,25 +98,46 @@ class MovieRepository(
         return movieDao.getAllMovies()
     }
 
-    suspend fun getMovieKeywords(movieId: Int): List<String> {
+    suspend fun getMovieKeywordsResult(movieId: Int): KeywordResult {
         val cachedMovie = movieDao.getMovieById(movieId)
         if (cachedMovie != null && cachedMovie.keywords.isNotBlank()) {
-            return cachedMovie.keywords.split(",").filter { it.isNotBlank() }
+            val keywordsList = cachedMovie.keywords.split(",").filter { it.isNotBlank() }
+            return KeywordResult(
+                keywords = keywordsList,
+                isCacheHit = true,
+                isSuccess = true
+            )
         }
 
+        var isHttp429Error = false
         val remoteKeywords = try {
             remoteDataSource.getKeywords(movieId)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            if (e.message?.contains("429") == true || (e is retrofit2.HttpException && e.code() == 429)) {
+                isHttp429Error = true
+            }
             emptyList()
         }
 
-        val keywordsString = remoteKeywords.joinToString(",")
-        if (keywordsString.isNotBlank() && cachedMovie != null) {
-            movieDao.updateMovieKeywords(movieId, keywordsString)
-        }
+        val isSuccess = remoteKeywords.isNotEmpty() || !isHttp429Error
 
-        return remoteKeywords
+        return KeywordResult(
+            keywords = remoteKeywords,
+            isCacheHit = false,
+            isSuccess = isSuccess,
+            isHttp429 = isHttp429Error
+        )
+    }
+
+    suspend fun getMovieKeywords(movieId: Int): List<String> {
+        return getMovieKeywordsResult(movieId).keywords
+    }
+
+    suspend fun saveBatchKeywords(keywordsMap: Map<Int, String>) {
+        if (keywordsMap.isNotEmpty()) {
+            movieDao.updateBatchMovieKeywords(keywordsMap)
+        }
     }
 
     suspend fun getMovieById(movieId: Int): MovieEntity? {

@@ -2,6 +2,7 @@ package com.bayu.jelajahrasa.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.bayu.jelajahrasa.data.local.entity.MovieEntity
 import kotlinx.coroutines.flow.Flow
@@ -26,4 +27,13 @@ interface MovieDao {
 
     @Query("UPDATE movies SET keywords = :keywords WHERE movieId = :movieId")
     suspend fun updateMovieKeywords(movieId: Int, keywords: String)
+
+    @Transaction
+    suspend fun updateBatchMovieKeywords(keywordsMap: Map<Int, String>) {
+        for ((movieId, keywords) in keywordsMap) {
+            if (keywords.isNotBlank()) {
+                updateMovieKeywords(movieId, keywords)
+            }
+        }
+    }
 }

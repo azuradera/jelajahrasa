@@ -11,6 +11,7 @@ import com.bayu.jelajahrasa.data.repository.CollectionRepository
 import com.bayu.jelajahrasa.data.repository.MovieRepository
 import com.bayu.jelajahrasa.model.Mood
 import com.bayu.jelajahrasa.model.MovieFilter
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -72,25 +73,28 @@ class MovieViewModel(
         }
 
         if (_uiState.value.recommendationMode == ThemePreferences.MODE_FAST) {
-            recommendFastByMood(mood)
+            recommendFastByMood(mood, isNewSession)
         } else {
-            recommendAccurateByMood(mood)
+            recommendAccurateByMood(mood, isNewSession)
         }
     }
 
-    private fun recommendFastByMood(mood: Mood) {
+    private fun recommendFastByMood(mood: Mood, isNewSession: Boolean = true) {
         val filter = MovieFilter(
             genreIds = mood.getGenreIds(),
             sortBy = "popularity.desc",
             minimumRating = 5.0
         )
 
+        val currentList = if (isNewSession) emptyList() else _uiState.value.movies
+
         _uiState.value = _uiState.value.copy(
             selectedMood = mood,
             searchQuery = "",
             activeFilter = filter,
-            movies = emptyList(),
-            isLoading = true,
+            movies = currentList,
+            isLoading = isNewSession,
+            isLoadingMore = !isNewSession,
             errorMessage = null
         )
 
@@ -152,7 +156,7 @@ class MovieViewModel(
         }
     }
 
-    private fun recommendAccurateByMood(mood: Mood) {
+    private fun recommendAccurateByMood(mood: Mood, isNewSession: Boolean = true) {
         val sortOptionsList = listOf("vote_average.desc", "popularity.desc", "vote_count.desc")
         val randomSort = sortOptionsList.random()
 
@@ -162,12 +166,15 @@ class MovieViewModel(
             minimumRating = 5.0
         )
 
+        val currentList = if (isNewSession) emptyList() else _uiState.value.movies
+
         _uiState.value = _uiState.value.copy(
             selectedMood = mood,
             searchQuery = "",
             activeFilter = filter,
-            movies = emptyList(),
-            isLoading = true,
+            movies = currentList,
+            isLoading = isNewSession,
+            isLoadingMore = !isNewSession,
             errorMessage = null
         )
 
@@ -192,23 +199,57 @@ class MovieViewModel(
                 val allCandidates = (page1.movies + page2.movies + page3.movies).distinctBy { it.movieId }
 
                 val keywordsStartTime = SystemClock.elapsedRealtime()
-                val semaphore = Semaphore(6)
+                val semaphore = Semaphore(10)
+
                 val cacheHitCounter = AtomicInteger(0)
                 val networkFetchCounter = AtomicInteger(0)
+                val successCounter = AtomicInteger(0)
+                val failureCounter = AtomicInteger(0)
+                val http429Counter = AtomicInteger(0)
+
+                val activeConcurrency = AtomicInteger(0)
+                val maxConcurrency = AtomicInteger(0)
+                val requestDurations = ConcurrentHashMap<Int, Long>()
+
+                val newKeywordsToCache = ConcurrentHashMap<Int, String>()
 
                 val scoredMovies = coroutineScope {
                     allCandidates.map { movie ->
                         async {
                             semaphore.withPermit {
-                                val cachedMovie = repository.getMovieById(movie.movieId)
-                                if (cachedMovie != null && cachedMovie.keywords.isNotBlank()) {
-                                    cacheHitCounter.incrementAndGet()
-                                } else {
-                                    networkFetchCounter.incrementAndGet()
+                                val currentActive = activeConcurrency.incrementAndGet()
+                                var max = maxConcurrency.get()
+                                while (currentActive > max) {
+                                    if (maxConcurrency.compareAndSet(max, currentActive)) break
+                                    max = maxConcurrency.get()
                                 }
 
-                                val keywords = repository.getMovieKeywords(movie.movieId)
-                                val score = mood.calculateScore(movie, keywords)
+                                val reqStart = SystemClock.elapsedRealtime()
+                                val kwResult = repository.getMovieKeywordsResult(movie.movieId)
+                                val reqDuration = SystemClock.elapsedRealtime() - reqStart
+                                requestDurations[movie.movieId] = reqDuration
+
+                                activeConcurrency.decrementAndGet()
+
+                                if (kwResult.isCacheHit) {
+                                    cacheHitCounter.incrementAndGet()
+                                    successCounter.incrementAndGet()
+                                } else {
+                                    networkFetchCounter.incrementAndGet()
+                                    if (kwResult.isSuccess) {
+                                        successCounter.incrementAndGet()
+                                        if (kwResult.keywords.isNotEmpty()) {
+                                            newKeywordsToCache[movie.movieId] = kwResult.keywords.joinToString(",")
+                                        }
+                                    } else {
+                                        failureCounter.incrementAndGet()
+                                        if (kwResult.isHttp429) {
+                                            http429Counter.incrementAndGet()
+                                        }
+                                    }
+                                }
+
+                                val score = mood.calculateScore(movie, kwResult.keywords)
                                 movie to score
                             }
                         }
@@ -217,6 +258,12 @@ class MovieViewModel(
 
                 val keywordsEndTime = SystemClock.elapsedRealtime()
                 val keywordsDuration = keywordsEndTime - keywordsStartTime
+
+                val roomSaveStartTime = SystemClock.elapsedRealtime()
+                if (newKeywordsToCache.isNotEmpty()) {
+                    repository.saveBatchKeywords(newKeywordsToCache)
+                }
+                val roomSaveDuration = SystemClock.elapsedRealtime() - roomSaveStartTime
 
                 val scoringStartTime = SystemClock.elapsedRealtime()
 
@@ -247,12 +294,29 @@ class MovieViewModel(
                 val scoringDuration = scoringEndTime - scoringStartTime
                 val totalTime = SystemClock.elapsedRealtime() - startTime
 
+                val sortedDurations = requestDurations.values.sorted()
+                val minDur = sortedDurations.firstOrNull() ?: 0L
+                val maxDur = sortedDurations.lastOrNull() ?: 0L
+                val avgDur = if (sortedDurations.isNotEmpty()) sortedDurations.average() else 0.0
+                val medianDur = if (sortedDurations.isNotEmpty()) sortedDurations[sortedDurations.size / 2] else 0L
+                val p90Dur = if (sortedDurations.isNotEmpty()) sortedDurations[(sortedDurations.size * 0.9).toInt().coerceAtMost(sortedDurations.size - 1)] else 0L
+                val gt1s = sortedDurations.count { it > 1000 }
+                val gt2s = sortedDurations.count { it > 2000 }
+
                 Log.d("MoodAccuratePerf", "=== Mode Akurat Performance Report ===")
-                Log.d("MoodAccuratePerf", "Discover Duration: ${discoverDuration}ms")
-                Log.d("MoodAccuratePerf", "Keywords Duration: ${keywordsDuration}ms (Total Candidates: ${allCandidates.size})")
-                Log.d("MoodAccuratePerf", "Cache Hits: ${cacheHitCounter.get()}, Network Fetches: ${networkFetchCounter.get()}")
-                Log.d("MoodAccuratePerf", "Scoring Duration: ${scoringDuration}ms")
-                Log.d("MoodAccuratePerf", "Total Process Time: ${totalTime}ms")
+                Log.d("MoodAccuratePerf", "Discover Duration   : ${discoverDuration}ms")
+                Log.d("MoodAccuratePerf", "Keywords Duration   : ${keywordsDuration}ms (Candidates: ${allCandidates.size})")
+                Log.d("MoodAccuratePerf", "Max Concurrency Seen: ${maxConcurrency.get()}")
+                Log.d("MoodAccuratePerf", "Request Durations   : Min=${minDur}ms, Max=${maxDur}ms, Avg=${String.format("%.1f", avgDur)}ms, Median=${medianDur}ms, P90=${p90Dur}ms")
+                Log.d("MoodAccuratePerf", "Long Requests       : >1s: $gt1s, >2s: $gt2s")
+                Log.d("MoodAccuratePerf", "Cache Hits          : ${cacheHitCounter.get()}")
+                Log.d("MoodAccuratePerf", "Network Fetches     : ${networkFetchCounter.get()}")
+                Log.d("MoodAccuratePerf", "Successful Requests : ${successCounter.get()}")
+                Log.d("MoodAccuratePerf", "Failed Requests     : ${failureCounter.get()}")
+                Log.d("MoodAccuratePerf", "HTTP 429 Errors     : ${http429Counter.get()}")
+                Log.d("MoodAccuratePerf", "Room Batch Save     : ${roomSaveDuration}ms (${newKeywordsToCache.size} updated)")
+                Log.d("MoodAccuratePerf", "Scoring Duration    : ${scoringDuration}ms")
+                Log.d("MoodAccuratePerf", "TOTAL PROCESS TIME  : ${totalTime}ms")
 
                 currentMoodPage += 3
                 if (currentMoodPage > 10) currentMoodPage = 1
@@ -282,7 +346,7 @@ class MovieViewModel(
 
     fun loadMoreMoodRecommendations() {
         val mood = _uiState.value.selectedMood ?: return
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.isLoading || _uiState.value.isLoadingMore) return
         recommendByMood(mood, isNewSession = true)
     }
 
