@@ -360,8 +360,10 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
                 collectionViewModel.addMoviesToCollection(selectedMovies, CollectionType.WATCHLIST)
                 movieAdapter.clearSelection()
                 binding.selectionActionBar.visibility = View.GONE
+                binding.exploreMovies.scrollToPosition(0)
+                binding.scrollToTopButton.visibility = View.GONE
                 (requireActivity() as? MainActivity)?.setBottomNavVisibility(true)
-                binding.root.showAppSnackbar("Berhasil ditambahkan ke Ingin Ditonton")
+                binding.root.showAppSnackbar("Berhasil ditambahkan ke Nonton Nanti")
             }
         }
 
@@ -399,17 +401,21 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
 
                     if (isMultiSelectionActive()) {
                         (requireActivity() as? MainActivity)?.setBottomNavVisibility(false)
-                        return
+                    } else {
+                        if (dy > 10) {
+                            (requireActivity() as? MainActivity)?.setBottomNavVisibility(false)
+                        } else if (dy < -10) {
+                            (requireActivity() as? MainActivity)?.setBottomNavVisibility(true)
+                        }
                     }
 
-                    if (dy > 10) {
-                        (requireActivity() as? MainActivity)?.setBottomNavVisibility(false)
-                    } else if (dy < -10) {
-                        (requireActivity() as? MainActivity)?.setBottomNavVisibility(true)
-                    }
-
-                    if (dy > 0 && !recyclerView.canScrollVertically(1)) {
-                        movieViewModel.loadNextPage()
+                    val layoutManager = recyclerView.layoutManager as? GridLayoutManager
+                    if (layoutManager != null) {
+                        val totalItemCount = layoutManager.itemCount
+                        val lastVisibleItem = layoutManager.findLastVisibleItemPosition()
+                        if (totalItemCount > 0 && lastVisibleItem >= totalItemCount - 4) {
+                            movieViewModel.loadNextPage()
+                        }
                     }
                 }
             })

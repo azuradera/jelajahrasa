@@ -42,6 +42,7 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
     }
 
     private lateinit var movieAdapter: ExploreMovieAdapter
+    private var pendingScrollToTopAfterDelete = false
 
     private val sortOptions by lazy {
         listOf(
@@ -192,6 +193,7 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
                 requireContext().showDeleteConfirmationDialog(
                     message = "Apakah Anda yakin ingin menghapus ${selectedIds.size} film dari $categoryName?"
                 ) {
+                    pendingScrollToTopAfterDelete = true
                     collectionViewModel.removeMoviesFromCollection(selectedIds, currentType)
                     movieAdapter.clearSelection()
                     binding.selectionActionBar.visibility = View.GONE
@@ -343,7 +345,15 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 collectionViewModel.uiState.collect { state ->
-                    movieAdapter.submitList(state.movies)
+                    movieAdapter.submitList(state.movies) {
+                        if (pendingScrollToTopAfterDelete) {
+                            pendingScrollToTopAfterDelete = false
+                            binding.collectionMovies.scrollToPosition(0)
+                            binding.collectionAppBar.setExpanded(true, true)
+                            binding.scrollToTopButton.visibility = View.GONE
+                            (requireActivity() as? MainActivity)?.setBottomNavVisibility(true)
+                        }
+                    }
 
                     val showSkeleton = state.isLoading && state.movies.isEmpty()
                     binding.collectionSkeleton.shimmerGridContainer.visibility =

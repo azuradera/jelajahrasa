@@ -1,5 +1,7 @@
 package com.bayu.jelajahrasa.ui.movie
 
+import android.os.SystemClock
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bayu.jelajahrasa.ThemePreferences
@@ -9,11 +11,17 @@ import com.bayu.jelajahrasa.data.repository.CollectionRepository
 import com.bayu.jelajahrasa.data.repository.MovieRepository
 import com.bayu.jelajahrasa.model.Mood
 import com.bayu.jelajahrasa.model.MovieFilter
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 data class MovieUiState(
     val movies: List<MovieEntity> = emptyList(),
@@ -87,11 +95,6 @@ class MovieViewModel(
         )
 
         requestJob = viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isLoading = true,
-                errorMessage = null
-            )
-
             try {
                 val page = currentMoodPage
                 val result = repository.discoverMovies(
@@ -169,27 +172,53 @@ class MovieViewModel(
         )
 
         requestJob = viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isLoading = true,
-                errorMessage = null
-            )
+            val startTime = SystemClock.elapsedRealtime()
 
             try {
                 val p1 = currentMoodPage
                 val p2 = currentMoodPage + 1
                 val p3 = currentMoodPage + 2
 
-                val page1 = repository.discoverMovies(genreIds = filter.genreIds, sortBy = filter.sortBy, year = filter.year, minimumRating = filter.minimumRating, page = p1)
-                val page2 = repository.discoverMovies(genreIds = filter.genreIds, sortBy = filter.sortBy, year = filter.year, minimumRating = filter.minimumRating, page = p2)
-                val page3 = repository.discoverMovies(genreIds = filter.genreIds, sortBy = filter.sortBy, year = filter.year, minimumRating = filter.minimumRating, page = p3)
+                val (page1, page2, page3) = coroutineScope {
+                    val d1 = async { repository.discoverMovies(genreIds = filter.genreIds, sortBy = filter.sortBy, year = filter.year, minimumRating = filter.minimumRating, page = p1) }
+                    val d2 = async { repository.discoverMovies(genreIds = filter.genreIds, sortBy = filter.sortBy, year = filter.year, minimumRating = filter.minimumRating, page = p2) }
+                    val d3 = async { repository.discoverMovies(genreIds = filter.genreIds, sortBy = filter.sortBy, year = filter.year, minimumRating = filter.minimumRating, page = p3) }
+                    Triple(d1.await(), d2.await(), d3.await())
+                }
+
+                val discoverEndTime = SystemClock.elapsedRealtime()
+                val discoverDuration = discoverEndTime - startTime
 
                 val allCandidates = (page1.movies + page2.movies + page3.movies).distinctBy { it.movieId }
 
-                val scoredMovies = allCandidates.map { movie ->
-                    val keywords = repository.getMovieKeywords(movie.movieId)
-                    val score = mood.calculateScore(movie, keywords)
-                    movie to score
+                val keywordsStartTime = SystemClock.elapsedRealtime()
+                val semaphore = Semaphore(6)
+                val cacheHitCounter = AtomicInteger(0)
+                val networkFetchCounter = AtomicInteger(0)
+
+                val scoredMovies = coroutineScope {
+                    allCandidates.map { movie ->
+                        async {
+                            semaphore.withPermit {
+                                val cachedMovie = repository.getMovieById(movie.movieId)
+                                if (cachedMovie != null && cachedMovie.keywords.isNotBlank()) {
+                                    cacheHitCounter.incrementAndGet()
+                                } else {
+                                    networkFetchCounter.incrementAndGet()
+                                }
+
+                                val keywords = repository.getMovieKeywords(movie.movieId)
+                                val score = mood.calculateScore(movie, keywords)
+                                movie to score
+                            }
+                        }
+                    }.awaitAll()
                 }
+
+                val keywordsEndTime = SystemClock.elapsedRealtime()
+                val keywordsDuration = keywordsEndTime - keywordsStartTime
+
+                val scoringStartTime = SystemClock.elapsedRealtime()
 
                 val userId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
                 val watchedMovieIds = if (userId != null) {
@@ -213,6 +242,17 @@ class MovieViewModel(
 
                     selectedMovies = fallbackCandidates.map { it.first }.take(10)
                 }
+
+                val scoringEndTime = SystemClock.elapsedRealtime()
+                val scoringDuration = scoringEndTime - scoringStartTime
+                val totalTime = SystemClock.elapsedRealtime() - startTime
+
+                Log.d("MoodAccuratePerf", "=== Mode Akurat Performance Report ===")
+                Log.d("MoodAccuratePerf", "Discover Duration: ${discoverDuration}ms")
+                Log.d("MoodAccuratePerf", "Keywords Duration: ${keywordsDuration}ms (Total Candidates: ${allCandidates.size})")
+                Log.d("MoodAccuratePerf", "Cache Hits: ${cacheHitCounter.get()}, Network Fetches: ${networkFetchCounter.get()}")
+                Log.d("MoodAccuratePerf", "Scoring Duration: ${scoringDuration}ms")
+                Log.d("MoodAccuratePerf", "Total Process Time: ${totalTime}ms")
 
                 currentMoodPage += 3
                 if (currentMoodPage > 10) currentMoodPage = 1
@@ -243,7 +283,7 @@ class MovieViewModel(
     fun loadMoreMoodRecommendations() {
         val mood = _uiState.value.selectedMood ?: return
         if (_uiState.value.isLoading) return
-        recommendByMood(mood, isNewSession = false)
+        recommendByMood(mood, isNewSession = true)
     }
 
     fun applyFilters(filter: MovieFilter) {
@@ -366,15 +406,13 @@ class MovieViewModel(
 
     fun loadNextPage() {
         val currentState = _uiState.value
-        if (currentState.isLoading || currentState.isLoadingMore || currentState.currentPage >= currentState.totalPages) {
+        if (currentState.isLoading || currentState.isLoadingMore || currentState.selectedMood != null || currentState.currentPage >= currentState.totalPages) {
             return
         }
 
         val nextPage = currentState.currentPage + 1
         if (currentState.searchQuery.isNotBlank()) {
             searchMovies(currentState.searchQuery, nextPage, append = true)
-        } else if (currentState.selectedMood != null) {
-            loadMoreMoodRecommendations()
         } else {
             loadMovies(currentState.activeFilter, nextPage, append = true)
         }

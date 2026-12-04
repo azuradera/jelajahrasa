@@ -248,10 +248,12 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
             currentBinding.addWatchlistButton.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
             currentBinding.addWatchlistButton.setTextColor(onPrimaryColor)
             currentBinding.addWatchlistButton.strokeColor = android.content.res.ColorStateList.valueOf(primaryColor)
+            currentBinding.addWatchlistButton.iconTint = android.content.res.ColorStateList.valueOf(onPrimaryColor)
         } else {
             currentBinding.addWatchlistButton.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
             currentBinding.addWatchlistButton.setTextColor(primaryColor)
             currentBinding.addWatchlistButton.strokeColor = android.content.res.ColorStateList.valueOf(primaryColor)
+            currentBinding.addWatchlistButton.iconTint = android.content.res.ColorStateList.valueOf(primaryColor)
         }
 
         currentBinding.addWatchedButton.text = getString(

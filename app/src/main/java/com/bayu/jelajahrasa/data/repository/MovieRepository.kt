@@ -7,6 +7,7 @@ import com.bayu.jelajahrasa.data.mapper.toEntity
 import com.bayu.jelajahrasa.data.remote.MovieRemoteDataSource
 import com.bayu.jelajahrasa.data.remote.dto.MovieDetailDto
 import com.bayu.jelajahrasa.model.MoviePageResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
 class MovieRepository(
@@ -96,11 +97,18 @@ class MovieRepository(
             return cachedMovie.keywords.split(",").filter { it.isNotBlank() }
         }
 
-        val remoteKeywords = remoteDataSource.getKeywords(movieId)
+        val remoteKeywords = try {
+            remoteDataSource.getKeywords(movieId)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            emptyList()
+        }
+
         val keywordsString = remoteKeywords.joinToString(",")
-        if (cachedMovie != null) {
+        if (keywordsString.isNotBlank() && cachedMovie != null) {
             movieDao.updateMovieKeywords(movieId, keywordsString)
         }
+
         return remoteKeywords
     }
 
