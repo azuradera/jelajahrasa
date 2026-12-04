@@ -55,11 +55,13 @@ fun android.content.Context.showDeleteConfirmationDialog(
         .create()
 
     dialog.setOnShowListener {
-        val positiveButton = dialog.getButton(androidx.appcompat.app.AlertDialog.Builder(this).create().getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.id ?: 0)
-        val negativeButton = dialog.getButton(androidx.appcompat.app.AlertDialog.Builder(this).create().getButton(android.content.DialogInterface.BUTTON_NEGATIVE)?.id ?: 0)
+        val positiveButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+        val negativeButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
 
         positiveButton?.setTextColor(ContextCompat.getColor(this, R.color.soft_red))
+        positiveButton?.textSize = 14f
         negativeButton?.setTextColor(ContextCompat.getColor(this, R.color.theme_text))
+        negativeButton?.textSize = 14f
     }
 
     dialog.window?.setBackgroundDrawable(ContextCompat.getDrawable(this, R.drawable.bg_card))

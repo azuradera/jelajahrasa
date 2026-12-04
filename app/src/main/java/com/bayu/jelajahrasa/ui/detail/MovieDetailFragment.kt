@@ -232,15 +232,20 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
 
         val primaryColor = ContextCompat.getColor(context, R.color.theme_primary)
         val onPrimaryColor = ContextCompat.getColor(context, R.color.theme_on_primary)
+        val watchlistInactiveColor = ContextCompat.getColor(context, R.color.btn_watchlist_inactive)
 
         val secondaryColor = ContextCompat.getColor(context, R.color.theme_secondary)
         val onSecondaryColor = ContextCompat.getColor(context, R.color.theme_on_secondary)
+        val watchedInactiveColor = ContextCompat.getColor(context, R.color.btn_watched_inactive)
 
         val tertiaryColor = ContextCompat.getColor(context, R.color.theme_tertiary)
         val onTertiaryColor = ContextCompat.getColor(context, R.color.theme_on_tertiary)
+        val favoriteInactiveColor = ContextCompat.getColor(context, R.color.btn_favorite_inactive)
 
-        val surfaceColor = ContextCompat.getColor(context, R.color.theme_surface)
+        val cardColor = ContextCompat.getColor(context, R.color.theme_card)
+        val strokeWidthPx = (2 * resources.displayMetrics.density).toInt()
 
+        // 1. Watchlist Button
         currentBinding.addWatchlistButton.text = getString(
             if (inWatchlist) R.string.collection_remove_watchlist else R.string.collection_add_watchlist
         )
@@ -248,14 +253,17 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
             currentBinding.addWatchlistButton.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
             currentBinding.addWatchlistButton.setTextColor(onPrimaryColor)
             currentBinding.addWatchlistButton.strokeColor = android.content.res.ColorStateList.valueOf(primaryColor)
+            currentBinding.addWatchlistButton.strokeWidth = strokeWidthPx
             currentBinding.addWatchlistButton.iconTint = android.content.res.ColorStateList.valueOf(onPrimaryColor)
         } else {
-            currentBinding.addWatchlistButton.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
-            currentBinding.addWatchlistButton.setTextColor(primaryColor)
-            currentBinding.addWatchlistButton.strokeColor = android.content.res.ColorStateList.valueOf(primaryColor)
-            currentBinding.addWatchlistButton.iconTint = android.content.res.ColorStateList.valueOf(primaryColor)
+            currentBinding.addWatchlistButton.backgroundTintList = android.content.res.ColorStateList.valueOf(cardColor)
+            currentBinding.addWatchlistButton.setTextColor(watchlistInactiveColor)
+            currentBinding.addWatchlistButton.strokeColor = android.content.res.ColorStateList.valueOf(watchlistInactiveColor)
+            currentBinding.addWatchlistButton.strokeWidth = strokeWidthPx
+            currentBinding.addWatchlistButton.iconTint = android.content.res.ColorStateList.valueOf(watchlistInactiveColor)
         }
 
+        // 2. Watched Button
         currentBinding.addWatchedButton.text = getString(
             if (isWatched) R.string.collection_remove_watched else R.string.collection_add_watched
         )
@@ -263,14 +271,17 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
             currentBinding.addWatchedButton.backgroundTintList = android.content.res.ColorStateList.valueOf(secondaryColor)
             currentBinding.addWatchedButton.setTextColor(onSecondaryColor)
             currentBinding.addWatchedButton.strokeColor = android.content.res.ColorStateList.valueOf(secondaryColor)
+            currentBinding.addWatchedButton.strokeWidth = strokeWidthPx
             currentBinding.addWatchedButton.iconTint = android.content.res.ColorStateList.valueOf(onSecondaryColor)
         } else {
-            currentBinding.addWatchedButton.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
-            currentBinding.addWatchedButton.setTextColor(secondaryColor)
-            currentBinding.addWatchedButton.strokeColor = android.content.res.ColorStateList.valueOf(secondaryColor)
-            currentBinding.addWatchedButton.iconTint = android.content.res.ColorStateList.valueOf(secondaryColor)
+            currentBinding.addWatchedButton.backgroundTintList = android.content.res.ColorStateList.valueOf(cardColor)
+            currentBinding.addWatchedButton.setTextColor(watchedInactiveColor)
+            currentBinding.addWatchedButton.strokeColor = android.content.res.ColorStateList.valueOf(watchedInactiveColor)
+            currentBinding.addWatchedButton.strokeWidth = strokeWidthPx
+            currentBinding.addWatchedButton.iconTint = android.content.res.ColorStateList.valueOf(watchedInactiveColor)
         }
 
+        // 3. Favorite Button
         currentBinding.addFavoriteButton.text = getString(
             if (isFavorite) R.string.collection_remove_favorite else R.string.collection_add_favorite
         )
@@ -278,12 +289,14 @@ class MovieDetailFragment : Fragment(R.layout.fragment_movie_detail) {
             currentBinding.addFavoriteButton.backgroundTintList = android.content.res.ColorStateList.valueOf(tertiaryColor)
             currentBinding.addFavoriteButton.setTextColor(onTertiaryColor)
             currentBinding.addFavoriteButton.strokeColor = android.content.res.ColorStateList.valueOf(tertiaryColor)
+            currentBinding.addFavoriteButton.strokeWidth = strokeWidthPx
             currentBinding.addFavoriteButton.iconTint = android.content.res.ColorStateList.valueOf(onTertiaryColor)
         } else {
-            currentBinding.addFavoriteButton.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaceColor)
-            currentBinding.addFavoriteButton.setTextColor(tertiaryColor)
-            currentBinding.addFavoriteButton.strokeColor = android.content.res.ColorStateList.valueOf(tertiaryColor)
-            currentBinding.addFavoriteButton.iconTint = android.content.res.ColorStateList.valueOf(tertiaryColor)
+            currentBinding.addFavoriteButton.backgroundTintList = android.content.res.ColorStateList.valueOf(cardColor)
+            currentBinding.addFavoriteButton.setTextColor(favoriteInactiveColor)
+            currentBinding.addFavoriteButton.strokeColor = android.content.res.ColorStateList.valueOf(favoriteInactiveColor)
+            currentBinding.addFavoriteButton.strokeWidth = strokeWidthPx
+            currentBinding.addFavoriteButton.iconTint = android.content.res.ColorStateList.valueOf(favoriteInactiveColor)
         }
     }
 

@@ -14,6 +14,11 @@
     <color name="theme_text_secondary">#A3C2DE</color>
     <color name="theme_outline">#FF4F9A</color> <!-- Pink Highlighter Border -->
 
+    <!-- Inactive Button Accents -->
+    <color name="btn_watchlist_inactive">#9BC1E6</color>
+    <color name="btn_watched_inactive">#B6F000</color>
+    <color name="btn_favorite_inactive">#FF75B2</color>
+
     <!-- Aliases used in styles and drawables -->
     <color name="color_on_primary">#F1EDE5</color>
     <color name="color_card">#264461</color>

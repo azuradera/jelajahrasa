@@ -134,22 +134,50 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
     }
 
     private fun updateBatchActionButtons(type: CollectionType) {
+        val context = requireContext()
+        val primaryColor = ContextCompat.getColor(context, R.color.theme_primary)
+        val onPrimaryColor = ContextCompat.getColor(context, R.color.theme_on_primary)
+
+        val secondaryColor = ContextCompat.getColor(context, R.color.theme_secondary)
+        val onSecondaryColor = ContextCompat.getColor(context, R.color.theme_on_secondary)
+
+        val tertiaryColor = ContextCompat.getColor(context, R.color.theme_tertiary)
+        val onTertiaryColor = ContextCompat.getColor(context, R.color.theme_on_tertiary)
+
         when (type) {
             CollectionType.WATCHLIST -> {
                 binding.batchMarkWatchedButton.text = "Ditonton"
+                binding.batchMarkWatchedButton.backgroundTintList = android.content.res.ColorStateList.valueOf(secondaryColor)
+                binding.batchMarkWatchedButton.setTextColor(onSecondaryColor)
+
                 binding.batchSecondaryActionButton.text = "Favorit"
+                binding.batchSecondaryActionButton.backgroundTintList = android.content.res.ColorStateList.valueOf(tertiaryColor)
+                binding.batchSecondaryActionButton.setTextColor(onTertiaryColor)
+
                 binding.batchMarkWatchedButton.visibility = View.VISIBLE
                 binding.batchSecondaryActionButton.visibility = View.VISIBLE
             }
             CollectionType.WATCHED -> {
                 binding.batchMarkWatchedButton.text = "Nonton Nanti"
+                binding.batchMarkWatchedButton.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
+                binding.batchMarkWatchedButton.setTextColor(onPrimaryColor)
+
                 binding.batchSecondaryActionButton.text = "Favorit"
+                binding.batchSecondaryActionButton.backgroundTintList = android.content.res.ColorStateList.valueOf(tertiaryColor)
+                binding.batchSecondaryActionButton.setTextColor(onTertiaryColor)
+
                 binding.batchMarkWatchedButton.visibility = View.VISIBLE
                 binding.batchSecondaryActionButton.visibility = View.VISIBLE
             }
             CollectionType.FAVORITE -> {
                 binding.batchMarkWatchedButton.text = "Nonton Nanti"
+                binding.batchMarkWatchedButton.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
+                binding.batchMarkWatchedButton.setTextColor(onPrimaryColor)
+
                 binding.batchSecondaryActionButton.text = "Ditonton"
+                binding.batchSecondaryActionButton.backgroundTintList = android.content.res.ColorStateList.valueOf(secondaryColor)
+                binding.batchSecondaryActionButton.setTextColor(onSecondaryColor)
+
                 binding.batchMarkWatchedButton.visibility = View.VISIBLE
                 binding.batchSecondaryActionButton.visibility = View.VISIBLE
             }
