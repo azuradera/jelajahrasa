@@ -49,6 +49,7 @@ class CollectionViewModel(
 
     private fun triggerSync() {
         val userId = authRepository.currentUser?.uid ?: return
+        collectionRepository.startRealtimeSync(userId, viewModelScope)
         viewModelScope.launch {
             collectionRepository.syncWithCloud(userId)
         }
@@ -353,6 +354,7 @@ class CollectionViewModel(
     }
 
     override fun onCleared() {
+        collectionRepository.stopRealtimeSync()
         collectionJob?.cancel()
         operationJob?.cancel()
         countJobs.forEach { it.cancel() }

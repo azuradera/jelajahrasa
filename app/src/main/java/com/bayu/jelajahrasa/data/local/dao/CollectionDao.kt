@@ -119,6 +119,13 @@ interface CollectionDao {
     suspend fun getDeletedCollections(userId: String): List<CollectionEntity>
 
     @Query("""
+        SELECT * FROM collections
+        WHERE userId = :userId
+        AND syncStatus = 'SYNCED'
+    """)
+    suspend fun getSyncedCollections(userId: String): List<CollectionEntity>
+
+    @Query("""
         UPDATE collections
         SET syncStatus = :syncStatus
         WHERE userId = :userId

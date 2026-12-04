@@ -7,6 +7,16 @@ import com.bayu.jelajahrasa.R
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 
+fun buildTmdbPosterUrl(posterPath: String?, size: String = "w500"): String? {
+    val cleanPath = posterPath?.trim()
+    if (cleanPath.isNullOrBlank() || cleanPath == "null") return null
+    return if (cleanPath.startsWith("/")) {
+        "https://image.tmdb.org/t/p/$size$cleanPath"
+    } else {
+        "https://image.tmdb.org/t/p/$size/$cleanPath"
+    }
+}
+
 fun View.showAppSnackbar(message: String) {
     val snackbar = Snackbar.make(this, message, Snackbar.LENGTH_SHORT)
     val sbView = snackbar.view
@@ -45,8 +55,8 @@ fun android.content.Context.showDeleteConfirmationDialog(
         .create()
 
     dialog.setOnShowListener {
-        val positiveButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-        val negativeButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+        val positiveButton = dialog.getButton(androidx.appcompat.app.AlertDialog.Builder(this).create().getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.id ?: 0)
+        val negativeButton = dialog.getButton(androidx.appcompat.app.AlertDialog.Builder(this).create().getButton(android.content.DialogInterface.BUTTON_NEGATIVE)?.id ?: 0)
 
         positiveButton?.setTextColor(ContextCompat.getColor(this, R.color.soft_red))
         negativeButton?.setTextColor(ContextCompat.getColor(this, R.color.theme_text))

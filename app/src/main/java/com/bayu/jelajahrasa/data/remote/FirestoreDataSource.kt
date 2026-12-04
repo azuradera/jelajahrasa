@@ -1,6 +1,7 @@
 package com.bayu.jelajahrasa.data.remote
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.tasks.await
 
 data class FirestoreCollectionDto(
@@ -69,6 +70,31 @@ class FirestoreDataSource(
             Result.success(collections)
         } catch (exception: Exception) {
             Result.failure(exception)
+        }
+    }
+
+    fun listenToUserCollections(
+        userId: String,
+        onUpdate: (Result<List<FirestoreCollectionDto>>) -> Unit
+    ): ListenerRegistration {
+        return getCollectionRef(userId).addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                onUpdate(Result.failure(error))
+                return@addSnapshotListener
+            }
+            if (snapshot != null) {
+                val collections = snapshot.documents.mapNotNull { doc ->
+                    val movieId = doc.getLong("movieId")?.toInt() ?: return@mapNotNull null
+                    val collectionType = doc.getString("collectionType") ?: return@mapNotNull null
+                    val addedAt = doc.getLong("addedAt") ?: 0L
+                    FirestoreCollectionDto(
+                        movieId = movieId,
+                        collectionType = collectionType,
+                        addedAt = addedAt
+                    )
+                }
+                onUpdate(Result.success(collections))
+            }
         }
     }
 }
