@@ -30,6 +30,9 @@ import com.bayu.jelajahrasa.ui.movie.ExploreMovieAdapter
 import com.bayu.jelajahrasa.ui.movie.MovieViewModel
 import com.bayu.jelajahrasa.ui.movie.MovieViewModelFactory
 import com.bayu.jelajahrasa.util.NoFilterArrayAdapter
+import com.bayu.jelajahrasa.util.registerTwoStageBackHandling
+import com.bayu.jelajahrasa.util.setupAdaptiveSearchInput
+import com.bayu.jelajahrasa.util.setupClearableInput
 import com.bayu.jelajahrasa.util.showAppSnackbar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -455,6 +458,36 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
     }
 
     private fun setupSearch() {
+        val searchBackHandler = registerTwoStageBackHandling(binding.searchInput) {
+            selectedMood = null
+            updateMoodFilterVisibility(null)
+            movieViewModel.clearFilters()
+        }
+
+        binding.searchLayout.setupAdaptiveSearchInput(
+            editText = binding.searchInput,
+            onFocusChangeExtra = { hasFocus ->
+                searchBackHandler(hasFocus)
+                val mainActivity = requireActivity() as? MainActivity
+                if (hasFocus) {
+                    mainActivity?.setBottomNavVisibility(false)
+                } else {
+                    mainActivity?.setBottomNavVisibility(true)
+                }
+            },
+            onClearOrSearch = {
+                selectedMood = null
+                updateMoodFilterVisibility(null)
+                movieViewModel.clearFilters()
+            }
+        )
+
+        val yearBackHandler = registerTwoStageBackHandling(binding.yearFilter)
+        binding.yearFilterLayout.setupClearableInput(
+            editText = binding.yearFilter,
+            onFocusChangeExtra = yearBackHandler
+        )
+
         binding.searchInput.doAfterTextChanged { editable ->
             if (suppressSearchWatcher) return@doAfterTextChanged
 
@@ -463,12 +496,6 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
                 selectedMood = null
                 updateMoodFilterVisibility(null)
                 movieViewModel.clearFilters()
-            }
-        }
-
-        binding.searchInput.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                (requireActivity() as? MainActivity)?.setBottomNavVisibility(false)
             }
         }
 

@@ -23,6 +23,8 @@ import com.bayu.jelajahrasa.model.CollectionType
 import com.bayu.jelajahrasa.model.Mood
 import com.bayu.jelajahrasa.ui.movie.ExploreMovieAdapter
 import com.bayu.jelajahrasa.util.NoFilterArrayAdapter
+import com.bayu.jelajahrasa.util.registerTwoStageBackHandling
+import com.bayu.jelajahrasa.util.setupAdaptiveSearchInput
 import com.bayu.jelajahrasa.util.showAppSnackbar
 import com.bayu.jelajahrasa.util.showDeleteConfirmationDialog
 import kotlinx.coroutines.launch
@@ -81,6 +83,26 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
     }
 
     private fun setupDropdowns() {
+        val searchBackHandler = registerTwoStageBackHandling(binding.collectionSearchInput) {
+            collectionViewModel.setSearchQuery("")
+        }
+
+        binding.collectionSearchLayout.setupAdaptiveSearchInput(
+            editText = binding.collectionSearchInput,
+            onFocusChangeExtra = { hasFocus ->
+                searchBackHandler(hasFocus)
+                val mainActivity = requireActivity() as? MainActivity
+                if (hasFocus) {
+                    mainActivity?.setBottomNavVisibility(false)
+                } else {
+                    mainActivity?.setBottomNavVisibility(true)
+                }
+            },
+            onClearOrSearch = {
+                collectionViewModel.setSearchQuery("")
+            }
+        )
+
         val sortAdapter = NoFilterArrayAdapter(requireContext(), R.layout.item_dropdown, sortOptions)
         binding.collectionSortDropdown.setAdapter(sortAdapter)
         if (binding.collectionSortDropdown.text.isNullOrBlank()) {
@@ -110,12 +132,6 @@ class CollectionFragment : Fragment(R.layout.fragment_collection) {
                 true
             } else {
                 false
-            }
-        }
-
-        binding.collectionSearchInput.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                (requireActivity() as? MainActivity)?.setBottomNavVisibility(false)
             }
         }
     }

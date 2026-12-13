@@ -13,6 +13,8 @@ import androidx.navigation.fragment.findNavController
 import com.bayu.jelajahrasa.JelajahRasaApp
 import com.bayu.jelajahrasa.R
 import com.bayu.jelajahrasa.databinding.FragmentForgotPasswordBinding
+import com.bayu.jelajahrasa.util.registerTwoStageBackHandling
+import com.bayu.jelajahrasa.util.setupClearableInput
 import kotlinx.coroutines.launch
 
 class ForgotPasswordFragment : Fragment(R.layout.fragment_forgot_password) {
@@ -29,6 +31,9 @@ class ForgotPasswordFragment : Fragment(R.layout.fragment_forgot_password) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentForgotPasswordBinding.bind(view)
+
+        val emailBackHandler = registerTwoStageBackHandling(binding.emailInput)
+        binding.emailLayout.setupClearableInput(binding.emailInput, emailBackHandler)
 
         binding.loginLink.setOnClickListener {
             findNavController().navigateUp()

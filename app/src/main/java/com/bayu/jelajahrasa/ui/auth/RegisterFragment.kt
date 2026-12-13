@@ -14,6 +14,9 @@ import androidx.navigation.navOptions
 import com.bayu.jelajahrasa.JelajahRasaApp
 import com.bayu.jelajahrasa.R
 import com.bayu.jelajahrasa.databinding.FragmentRegisterBinding
+import com.bayu.jelajahrasa.util.registerTwoStageBackHandling
+import com.bayu.jelajahrasa.util.setupClearableInput
+import com.bayu.jelajahrasa.util.setupPasswordInputWithClear
 import kotlinx.coroutines.launch
 
 class RegisterFragment : Fragment(R.layout.fragment_register) {
@@ -30,6 +33,15 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentRegisterBinding.bind(view)
+
+        val emailBackHandler = registerTwoStageBackHandling(binding.emailInput)
+        binding.emailLayout.setupClearableInput(binding.emailInput, emailBackHandler)
+
+        val passBackHandler = registerTwoStageBackHandling(binding.passwordInput)
+        binding.passwordLayout.setupPasswordInputWithClear(binding.passwordInput, passBackHandler)
+
+        val confirmBackHandler = registerTwoStageBackHandling(binding.confirmPasswordInput)
+        binding.confirmPasswordLayout.setupPasswordInputWithClear(binding.confirmPasswordInput, confirmBackHandler)
 
         binding.loginLink.setOnClickListener {
             findNavController().navigate(
