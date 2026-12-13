@@ -128,9 +128,9 @@ Versi aplikasi yang telah dirilis dapat diunduh melalui GitHub Releases.
 
 <div align="center">
 
-### Jelajah Rasa v1.0.0
+### Jelajah Rasa v1.0.1
 
-**[⬇️ DOWNLOAD APK](https://github.com/azuradera/jelajahrasa/releases/tag/v1.0.0)**
+**[⬇️ DOWNLOAD APK](https://github.com/azuradera/jelajahrasa/releases/tag/v1.0.1)**
 
 Android · Signed APK
 
