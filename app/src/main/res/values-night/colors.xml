@@ -11,18 +11,18 @@
     <color name="theme_tertiary">#FF4F9A</color> <!-- Pink Highlighter Vibrant -->
     <color name="theme_on_tertiary">#142536</color>
     <color name="theme_text">#F1EDE5</color>
-    <color name="theme_text_secondary">#A3C2DE</color>
+    <color name="theme_text_secondary">#8BBEEC</color> <!-- Brighter Blue Text for Dark Mode -->
     <color name="theme_outline">#FF4F9A</color> <!-- Pink Highlighter Border -->
 
     <!-- Inactive Button Accents -->
-    <color name="btn_watchlist_inactive">#9BC1E6</color>
+    <color name="btn_watchlist_inactive">#8BBEEC</color>
     <color name="btn_watched_inactive">#B6F000</color>
     <color name="btn_favorite_inactive">#FF75B2</color>
 
     <!-- Aliases used in styles and drawables -->
     <color name="color_on_primary">#F1EDE5</color>
     <color name="color_card">#264461</color>
-    <color name="color_text_secondary">#A3C2DE</color>
+    <color name="color_text_secondary">#8BBEEC</color>
     <color name="color_primary">#315B83</color>
     <color name="color_dark_emerald">#142536</color>
     <color name="color_skeleton_placeholder">#385878</color>
