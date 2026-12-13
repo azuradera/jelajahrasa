@@ -26,13 +26,16 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
 
     private val viewModel: AuthViewModel by viewModels {
         val app = requireActivity().application as JelajahRasaApp
-        AuthViewModelFactory(app.authRepository)
+        AuthViewModelFactory(app.authRepository, requireContext())
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentRegisterBinding.bind(view)
+
+        val nicknameBackHandler = registerTwoStageBackHandling(binding.nicknameInput)
+        binding.nicknameLayout.setupClearableInput(binding.nicknameInput, nicknameBackHandler)
 
         val emailBackHandler = registerTwoStageBackHandling(binding.emailInput)
         binding.emailLayout.setupClearableInput(binding.emailInput, emailBackHandler)
@@ -57,13 +60,20 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
     }
 
     private fun register() {
+        val nickname = binding.nicknameInput.text.toString().trim()
         val email = binding.emailInput.text.toString().trim()
         val password = binding.passwordInput.text.toString()
         val confirmPassword = binding.confirmPasswordInput.text.toString()
 
+        binding.nicknameLayout.error = null
         binding.emailLayout.error = null
         binding.passwordLayout.error = null
         binding.confirmPasswordLayout.error = null
+
+        if (nickname.isBlank()) {
+            binding.nicknameLayout.error = "Nama panggilan tidak boleh kosong."
+            return
+        }
 
         if (email.isBlank()) {
             binding.emailLayout.error = getString(R.string.error_empty_email)
@@ -92,7 +102,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         }
 
         hideKeyboard()
-        viewModel.register(email, password)
+        viewModel.register(nickname, email, password)
     }
 
     private fun observeUiState() {

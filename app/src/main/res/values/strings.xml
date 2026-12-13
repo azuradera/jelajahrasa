@@ -17,6 +17,7 @@
     <string name="collection_favorite">Favorit</string>
     <string name="action_login">Masuk</string>
     <string name="action_register">Daftar</string>
+    <string name="nickname_hint">Nama Panggilan</string>
     <string name="action_logout">Keluar</string>
     <string name="action_search">Cari Film</string>
     <string name="action_save">Simpan</string>

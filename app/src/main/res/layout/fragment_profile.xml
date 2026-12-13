@@ -84,6 +84,46 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
+                    android:text="Nama Panggilan"
+                    android:textColor="@color/theme_text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="4dp">
+
+                    <TextView
+                        android:id="@+id/profile_name"
+                        style="@style/TextAppearance.JelajahRasa.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/theme_text"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/edit_nickname_button"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:text="Edit"
+                        android:textColor="@color/btn_edit_text"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/btn_edit_bg"
+                        app:cornerRadius="10dp"
+                        app:strokeColor="@color/btn_edit_stroke"
+                        app:strokeWidth="1.5dp" />
+
+                </LinearLayout>
+
+                <TextView
+                    style="@style/TextAppearance.JelajahRasa.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:text="@string/profile_email_label"
                     android:textColor="@color/theme_text_secondary" />
 
@@ -92,7 +132,7 @@
                     style="@style/TextAppearance.JelajahRasa.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:textColor="@color/theme_text" />
 
             </LinearLayout>

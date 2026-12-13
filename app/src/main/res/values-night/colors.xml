@@ -1,31 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark Theme Palette (Bold & Midnight) -->
+    <!-- Dark Theme Palette (Bold & Midnight - Optimized Contrast) -->
     <color name="theme_background">#142536</color>
     <color name="theme_surface">#1D344B</color>
     <color name="theme_card">#264461</color>
     <color name="theme_primary">#315B83</color>
-    <color name="theme_on_primary">#F1EDE5</color>
+    <color name="theme_on_primary">#F9F6F0</color>
     <color name="theme_secondary">#B6F000</color> <!-- Green Highlighter Neon -->
     <color name="theme_on_secondary">#142536</color>
     <color name="theme_tertiary">#FF4F9A</color> <!-- Pink Highlighter Vibrant -->
     <color name="theme_on_tertiary">#142536</color>
-    <color name="theme_text">#F1EDE5</color>
-    <color name="theme_text_secondary">#8BBEEC</color> <!-- Brighter Blue Text for Dark Mode -->
-    <color name="theme_outline">#FF4F9A</color> <!-- Pink Highlighter Border -->
+    <color name="theme_text">#F9F6F0</color> <!-- Pure Bright Bone White -->
+    <color name="theme_text_secondary">#9ECBF7</color> <!-- Luminous Sky Blue -->
+    <color name="theme_outline">#FF65A8</color> <!-- Vibrant Pink Border -->
 
     <!-- Inactive Button Accents -->
-    <color name="btn_watchlist_inactive">#8BBEEC</color>
-    <color name="btn_watched_inactive">#B6F000</color>
+    <color name="btn_watchlist_inactive">#9ECBF7</color>
+    <color name="btn_watched_inactive">#C5FA00</color>
     <color name="btn_favorite_inactive">#FF75B2</color>
 
+    <!-- Edit Button Theme Colors -->
+    <color name="btn_edit_bg">#315B83</color>
+    <color name="btn_edit_text">#B6F000</color>
+    <color name="btn_edit_stroke">#FF65A8</color>
+
     <!-- Aliases used in styles and drawables -->
-    <color name="color_on_primary">#F1EDE5</color>
+    <color name="color_on_primary">#F9F6F0</color>
     <color name="color_card">#264461</color>
-    <color name="color_text_secondary">#8BBEEC</color>
+    <color name="color_text_secondary">#9ECBF7</color>
     <color name="color_primary">#315B83</color>
     <color name="color_dark_emerald">#142536</color>
-    <color name="color_skeleton_placeholder">#385878</color>
+    <color name="color_skeleton_placeholder">#2D4F72</color>
 
     <color name="soft_red">#D9665B</color>
 

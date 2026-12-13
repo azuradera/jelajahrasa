@@ -41,12 +41,28 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         _binding = FragmentHomeBinding.bind(view)
 
+        setupGreeting()
         setupMovieLists()
         setupMoodSelection()
         setupRecommendationModeToggle()
         setupNavigation()
         setupScrollListener()
         observeMovies()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        setupGreeting()
+    }
+
+    private fun setupGreeting() {
+        val app = requireActivity().application as JelajahRasaApp
+        val user = app.authRepository.currentUser
+        val displayName = user?.displayName?.takeIf { it.isNotBlank() }
+            ?: user?.email?.substringBefore("@")
+            ?: "Pengguna"
+
+        binding.homeGreeting.text = "Halo, $displayName"
     }
 
     private fun setupRecommendationModeToggle() {

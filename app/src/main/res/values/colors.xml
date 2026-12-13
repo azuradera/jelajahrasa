@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light Theme Palette (Soft & Elegant) -->
+    <!-- Light Theme Palette (Soft & Elegant - Optimized Contrast) -->
     <color name="theme_background">#F7F3EC</color>
     <color name="theme_surface">#EFEAE0</color>
     <color name="theme_card">#E5DDD0</color>
@@ -10,19 +10,24 @@
     <color name="theme_on_secondary">#142536</color>
     <color name="theme_tertiary">#FF5C9A</color> <!-- Pink Highlighter -->
     <color name="theme_on_tertiary">#FFFFFF</color>
-    <color name="theme_text">#45464B</color>
-    <color name="theme_text_secondary">#1F3A56</color> <!-- Darker Blue Text for Light Mode -->
-    <color name="theme_outline">#FF5C9A</color> <!-- Pink Highlighter Border -->
+    <color name="theme_text">#2E2F32</color> <!-- Crisp Dark Charcoal -->
+    <color name="theme_text_secondary">#182F47</color> <!-- Deeper Midnight Blue -->
+    <color name="theme_outline">#E64A85</color> <!-- Rich Pink Border -->
 
     <!-- Inactive Button Accents -->
-    <color name="btn_watchlist_inactive">#1F3A56</color>
-    <color name="btn_watched_inactive">#527000</color>
-    <color name="btn_favorite_inactive">#D8286A</color>
+    <color name="btn_watchlist_inactive">#182F47</color>
+    <color name="btn_watched_inactive">#446100</color>
+    <color name="btn_favorite_inactive">#C91D5E</color>
+
+    <!-- Edit Button Theme Colors -->
+    <color name="btn_edit_bg">#E5DDD0</color>
+    <color name="btn_edit_text">#182F47</color>
+    <color name="btn_edit_stroke">#E64A85</color>
 
     <!-- Aliases used in styles and drawables -->
     <color name="color_on_primary">#FFFFFF</color>
     <color name="color_card">#E5DDD0</color>
-    <color name="color_text_secondary">#1F3A56</color>
+    <color name="color_text_secondary">#182F47</color>
     <color name="color_primary">#3B6082</color>
     <color name="color_dark_emerald">#142536</color>
     <color name="color_skeleton_placeholder">#DCD4C7</color>

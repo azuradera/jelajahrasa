@@ -1,11 +1,12 @@
 package com.bayu.jelajahrasa.ui.profile
 
 import android.os.Bundle
+import android.text.InputFilter
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
 import com.bayu.jelajahrasa.JelajahRasaApp
@@ -13,7 +14,9 @@ import com.bayu.jelajahrasa.MainActivity
 import com.bayu.jelajahrasa.R
 import com.bayu.jelajahrasa.ThemePreferences
 import com.bayu.jelajahrasa.databinding.FragmentProfileBinding
-import com.google.firebase.auth.FirebaseAuth
+import com.bayu.jelajahrasa.util.showAppSnackbar
+import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
@@ -33,10 +36,76 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private fun setupAccount() {
         val app = requireActivity().application as JelajahRasaApp
+        val user = app.authRepository.currentUser
 
-        binding.profileEmail.text =
-            app.authRepository.currentUser?.email
-                ?: getString(R.string.detail_unknown)
+        binding.profileEmail.text = user?.email ?: getString(R.string.detail_unknown)
+
+        val displayName = user?.displayName?.takeIf { it.isNotBlank() }
+            ?: user?.email?.substringBefore("@")
+            ?: "Pengguna"
+
+        binding.profileName.text = displayName
+
+        binding.editNicknameButton.setOnClickListener {
+            showEditNicknameDialog(displayName)
+        }
+    }
+
+    private fun showEditNicknameDialog(currentName: String) {
+        val context = requireContext()
+        val app = requireActivity().application as JelajahRasaApp
+
+        val inputLayout = TextInputLayout(context, null, com.google.android.material.R.style.Widget_Material3_TextInputLayout_OutlinedBox).apply {
+            setPadding(48, 24, 48, 0)
+            hint = "Nama Panggilan"
+            boxStrokeColor = ContextCompat.getColor(context, R.color.theme_text_secondary)
+        }
+
+        val editText = com.google.android.material.textfield.TextInputEditText(inputLayout.context).apply {
+            setText(currentName)
+            setSelection(currentName.length)
+            filters = arrayOf(InputFilter.LengthFilter(30))
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+        }
+
+        inputLayout.addView(editText)
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("Edit Nama Panggilan")
+            .setView(inputLayout)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton("Simpan", null)
+            .create()
+
+        dialog.setOnShowListener {
+            val saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            val cancelBtn = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+
+            saveBtn?.setTextColor(ContextCompat.getColor(context, R.color.theme_text_secondary))
+            cancelBtn?.setTextColor(ContextCompat.getColor(context, R.color.theme_text))
+
+            saveBtn?.setOnClickListener {
+                val newName = editText.text?.toString()?.trim().orEmpty()
+                if (newName.isBlank()) {
+                    inputLayout.error = "Nama panggilan tidak boleh kosong."
+                    return@setOnClickListener
+                }
+
+                lifecycleScope.launch {
+                    try {
+                        app.authRepository.updateNickname(newName)
+                        binding.profileName.text = newName
+                        binding.root.showAppSnackbar("Nama panggilan berhasil diperbarui")
+                        dialog.dismiss()
+                    } catch (e: Exception) {
+                        inputLayout.error = e.localizedMessage ?: "Gagal memperbarui nama."
+                    }
+                }
+            }
+        }
+
+        dialog.window?.setBackgroundDrawable(ContextCompat.getDrawable(context, R.drawable.bg_card))
+        dialog.show()
     }
 
     private fun setupTheme() {

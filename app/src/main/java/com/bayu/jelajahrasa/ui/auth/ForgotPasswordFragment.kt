@@ -24,7 +24,7 @@ class ForgotPasswordFragment : Fragment(R.layout.fragment_forgot_password) {
 
     private val viewModel: AuthViewModel by viewModels {
         val app = requireActivity().application as JelajahRasaApp
-        AuthViewModelFactory(app.authRepository)
+        AuthViewModelFactory(app.authRepository, requireContext())
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -1,7 +1,13 @@
 package com.bayu.jelajahrasa.ui.auth
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.Fragment
@@ -26,7 +32,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
 
     private val viewModel: AuthViewModel by viewModels {
         val app = requireActivity().application as JelajahRasaApp
-        AuthViewModelFactory(app.authRepository)
+        AuthViewModelFactory(app.authRepository, requireContext())
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -92,15 +98,42 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
                     binding.loadingIndicator.visibility =
                         if (state.isLoading) View.VISIBLE else View.GONE
 
-                    binding.loginButton.isEnabled = !state.isLoading
-                    binding.registerLink.isEnabled = !state.isLoading
+                    val isLocked = state.isPermanentLockout || state.lockoutRemainingSeconds > 0
+                    binding.loginButton.isEnabled = !state.isLoading && !isLocked
+                    binding.registerLink.isEnabled = !state.isLoading && !isLocked
 
-                    binding.errorMessage.text = state.errorMessage
-                    binding.errorMessage.visibility =
-                        if (state.errorMessage != null) View.VISIBLE else View.GONE
+                    if (state.errorMessage != null) {
+                        binding.errorMessage.visibility = View.VISIBLE
 
-                    if (state.isLockedOut && !state.isLoading) {
-                        viewModel.clearLockoutState()
+                        if (state.isPermanentLockout) {
+                            val fullText = state.errorMessage
+                            val adminEmail = "bayu.230170116@mhs.unimal.ac.id"
+                            val spannable = SpannableString(fullText)
+                            val startIndex = fullText.indexOf(adminEmail)
+                            if (startIndex != -1) {
+                                val endIndex = startIndex + adminEmail.length
+                                val clickableSpan = object : ClickableSpan() {
+                                    override fun onClick(widget: View) {
+                                        val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                            data = Uri.parse("mailto:$adminEmail")
+                                            putExtra(Intent.EXTRA_SUBJECT, "Bantuan Pemulihan Akun Jelajah Rasa")
+                                        }
+                                        runCatching { startActivity(intent) }
+                                    }
+                                }
+                                spannable.setSpan(clickableSpan, startIndex, endIndex, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                            }
+                            binding.errorMessage.text = spannable
+                            binding.errorMessage.movementMethod = LinkMovementMethod.getInstance()
+                        } else {
+                            binding.errorMessage.text = state.errorMessage
+                        }
+                    } else {
+                        binding.errorMessage.visibility = View.GONE
+                    }
+
+                    if (state.isRedirectToForgotPassword && !state.isLoading) {
+                        viewModel.clearRedirectState()
                         findNavController().navigate(R.id.action_login_to_forgot_password)
                     }
 
